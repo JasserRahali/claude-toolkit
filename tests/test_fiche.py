@@ -64,3 +64,19 @@ def test_validate_ok(resources_root, id):
 def test_validate_erreurs(resources_root, changes):
     f = dataclasses.replace(charge(resources_root, "pr-reviewer"), **changes)
     assert validate_fiche(f)
+
+
+def test_nom_null_signale_par_validation():
+    f = parse_fiche("---\nnom:\ntype: skill\nquand: x\nstatut: a-tester\n---\n", "x")
+    assert f.nom == ""
+    assert "nom obligatoire" in validate_fiche(f)
+
+
+def test_favori_non_booleen_leve_FicheError():
+    with pytest.raises(FicheError):
+        parse_fiche('---\nnom: A\nfavori: "non"\n---\n', "x")
+
+
+def test_source_sans_url_signalee():
+    f = parse_fiche("---\nnom: A\nsource:\n  - type: github\n---\n", "x")
+    assert "source sans url" in validate_fiche(f)

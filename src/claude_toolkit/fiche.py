@@ -65,6 +65,18 @@ def _date(valeur) -> date | None:
     raise FicheError(f"date invalide : {valeur!r}")
 
 
+def _str(valeur) -> str:
+    return "" if valeur is None else str(valeur)
+
+
+def _bool(valeur) -> bool:
+    if valeur is None:
+        return False
+    if isinstance(valeur, bool):
+        return valeur
+    raise FicheError(f"favori doit être un booléen (true/false), reçu : {valeur!r}")
+
+
 def parse_fiche(text: str, id: str) -> Fiche:
     m = FRONT_RE.match(text)
     if not m:
@@ -82,23 +94,23 @@ def parse_fiche(text: str, id: str) -> Fiche:
                 raise FicheError("chaque source doit être un dictionnaire")
             sources.append(
                 Source(
-                    type=str(s.get("type", "")),
-                    url=str(s.get("url", "")),
+                    type=_str(s.get("type")),
+                    url=_str(s.get("url")),
                     createur=None if s.get("createur") is None else str(s["createur"]),
                     date=_date(s.get("date")),
                 )
             )
         return Fiche(
             id=id,
-            nom=str(data.get("nom", "")),
-            type=str(data.get("type", "")),
+            nom=_str(data.get("nom")),
+            type=_str(data.get("type")),
             quand=str(data.get("quand", "") or ""),
-            statut=str(data.get("statut", "")),
+            statut=_str(data.get("statut")),
             fait=_liste(data.get("fait")),
             installer=_liste(data.get("installer")),
             domaines=_liste(data.get("domaines")),
-            favori=bool(data.get("favori", False)),
-            origine=str(data.get("origine", "trouve")),
+            favori=_bool(data.get("favori")),
+            origine=_str(data.get("origine", "trouve")),
             source=sources,
             fichiers=_liste(data.get("fichiers")),
             note=str(data.get("note", "") or ""),
@@ -134,6 +146,8 @@ def validate_fiche(f: Fiche) -> list[str]:
         if not KEBAB_RE.match(d):
             erreurs.append(f"domaine « {d} » invalide : kebab-case minuscule")
     for s in f.source:
+        if not s.url.strip():
+            erreurs.append("source sans url")
         if s.type not in SOURCE_TYPES:
             erreurs.append(f"type de source « {s.type} » inconnu (attendu : {', '.join(SOURCE_TYPES)})")
     return erreurs
