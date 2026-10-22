@@ -4,6 +4,10 @@ type: skill
 quand: Use when executing an implementation plan in the current session as the implementer
   yourself — your human partner chose inline execution, or no subagent tool is available
 statut: garde
+domaines:
+- plan
+- implementation
+- execution
 favori: false
 origine: trouve
 source:

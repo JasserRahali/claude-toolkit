@@ -5,6 +5,10 @@ quand: Use when a superpowers session went wrong and your human partner wants to
   why — repeated work, ignored plans, stumbles, poor results, a skill that didn't
   fire, "it took too long", "why is it so…
 statut: garde
+domaines:
+- debug
+- diagnostic
+- superpowers
 favori: false
 origine: trouve
 source:

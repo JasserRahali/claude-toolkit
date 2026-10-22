@@ -4,6 +4,10 @@ type: skill
 quand: Handle the comments under the user's own reels and posts - draft replies to
   the ones worth answering, sorted by which ones are.
 statut: garde
+domaines:
+- instagram
+- reponse
+- commentaire
 favori: false
 origine: trouve
 source:

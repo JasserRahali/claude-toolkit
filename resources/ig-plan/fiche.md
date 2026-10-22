@@ -4,6 +4,10 @@ type: skill
 quand: Build the week on Instagram - what to post, which format, when, and who to
   engage with.
 statut: garde
+domaines:
+- instagram
+- planning
+- contenu
 favori: false
 origine: trouve
 source:

@@ -4,6 +4,10 @@ type: skill
 quand: Write Instagram DMs that get replies - the keyword delivery, the first message
   to someone who engaged, the collab pitch, and the two follow-ups.
 statut: garde
+domaines:
+- instagram
+- message
+- prospection
 favori: false
 origine: trouve
 source:

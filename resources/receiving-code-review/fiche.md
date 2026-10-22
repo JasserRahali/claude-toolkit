@@ -5,6 +5,10 @@ quand: Use when receiving code review feedback, before implementing suggestions,
   if feedback seems unclear or technically questionable - requires technical rigor
   and verification, not…
 statut: garde
+domaines:
+- code-review
+- relecture
+- pr
 favori: false
 origine: trouve
 source:

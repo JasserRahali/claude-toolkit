@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz
 
+from claude_toolkit.catalog import Catalog
 from claude_toolkit.fiche import Fiche
 
 MOTS_VIDES = set(
@@ -30,6 +31,8 @@ class Hit:
 
 
 def _touche(mot: str, candidat: str) -> bool:
+    if len(mot) < 3:
+        return candidat == mot
     if candidat.startswith(mot):
         return True
     return len(mot) >= 4 and len(candidat) >= 4 and fuzz.ratio(mot, candidat) >= 80
@@ -82,3 +85,14 @@ def search(
 
     hits.sort(key=lambda h: (not h.fiche.favori, -h.score, -date_ord(h.fiche), h.fiche.id))
     return hits
+
+
+def hits_json(hits, cat: Catalog) -> list[dict]:
+    return [
+        {
+            "id": h.fiche.id, "nom": h.fiche.nom, "type": h.fiche.type, "quand": h.fiche.quand,
+            "installer": h.fiche.installer, "domaines": h.fiche.domaines, "statut": h.fiche.statut,
+            "favori": h.fiche.favori, "score": h.score, "chemin": str(cat.dossier(h.fiche.id)),
+        }
+        for h in hits
+    ]

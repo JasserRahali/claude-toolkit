@@ -4,6 +4,10 @@ type: skill
 quand: Validate one Microsoft Foundry hosted agent against Microsoft Foundry best
   practices and open its validation report.
 statut: garde
+domaines:
+- azure
+- foundry
+- agent
 favori: false
 origine: trouve
 source:

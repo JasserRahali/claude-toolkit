@@ -4,6 +4,10 @@ type: skill
 quand: Use when facing 2+ independent tasks that can be worked on without shared state
   or sequential dependencies
 statut: garde
+domaines:
+- agents
+- parallelisme
+- orchestration
 favori: false
 origine: trouve
 source:

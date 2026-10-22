@@ -9,18 +9,20 @@ from pathlib import Path
 
 import yaml
 
-from claude_toolkit.fiche import FRONT_RE, ID_RE, Fiche, Source, render_fiche
+from claude_toolkit.fiche import FRONT_RE, ID_RE, Fiche, Source, render_fiche, slug
 
 QUAND_MAX = 200
+FIN_PHRASE = re.compile(r"(?<![.…])[.!?](?:\s+(?=[A-Z0-9])|$)")
+PLUGIN_PROPRE = "claude-toolkit"
 
 
 def _kebab(texte: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", texte.lower()).strip("-")[:64].strip("-")
+    return slug(texte)[:64].strip("-")
 
 
 def _premiere_phrase(description: str) -> str:
     texte = " ".join(description.split())
-    m = re.search(r"[.!?](?:\s|$)", texte)
+    m = FIN_PHRASE.search(texte)
     if m:
         texte = texte[: m.end()].strip()
     if len(texte) <= QUAND_MAX:
@@ -56,6 +58,9 @@ def _trouver(dossier: Path) -> list[Path]:
             continue
         vus.add(reel)
         courant = Path(racine)
+        if PLUGIN_PROPRE in courant.relative_to(dossier).parts:
+            sous[:] = []
+            continue
         if "SKILL.md" in fichiers and (
             courant.parent == dossier or courant.parent.name == "skills"
         ):

@@ -78,3 +78,19 @@ def test_dossier_skill_lien_symbolique(tmp_path):
     (plugins / "m" / "boucle").symlink_to(plugins, target_is_directory=True)
     res = tmp_path / "resources"
     assert sorted(importer_installes([skills, plugins], res, AUJ)) == ["lie", "lie2"]
+
+
+def test_phrase_ne_coupe_pas_sur_ellipse_ou_guillemet(tmp_path):
+    faux_skill(tmp_path / "s" / "a", "a", 'Write the caption - the line that survives the \\"... more\\" cut. Second sentence.')
+    faux_skill(tmp_path / "s" / "b", "b", "Wait… what happens next. Other.")
+    res = tmp_path / "res"
+    importer_installes([tmp_path / "s"], res, AUJ)
+    assert load_fiche(res / "a").quand == 'Write the caption - the line that survives the "... more" cut.'
+    assert load_fiche(res / "b").quand == "Wait… what happens next."
+
+
+def test_ignore_son_propre_plugin(tmp_path):
+    faux_skill(tmp_path / "s" / "claude-toolkit" / "skills" / "toolkit", "toolkit", "Search toolkit.")
+    faux_skill(tmp_path / "s" / "autre" / "skills" / "x", "x", "Fait x.")
+    res = tmp_path / "res"
+    assert importer_installes([tmp_path / "s"], res, AUJ) == ["x"]

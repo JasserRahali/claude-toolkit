@@ -94,3 +94,54 @@ def test_manifest_et_statiques(resources_root):
     c = client(resources_root)
     assert c.get("/static/manifest.webmanifest").json()["name"] == "Toolkit"
     assert c.get("/static/atelier.css").status_code == 200
+
+
+def _avec_fichiers(root, *noms):
+    dossier = root / "resources" / "pr-reviewer"
+    fiche = dossier / "fiche.md"
+    liste = "".join(f"  - {n}\n" for n in noms)
+    fiche.write_text(fiche.read_text().replace("note:", f"fichiers:\n{liste}note:", 1))
+    for n in noms:
+        (dossier / n).write_bytes(b"<svg onload=alert(1)>")
+
+
+def test_fichiers_entetes_et_inline(resources_root):
+    _avec_fichiers(resources_root, "a.pdf", "b.svg", "c.html")
+    c = client(resources_root)
+    r = c.get("/r/pr-reviewer/fichiers/a.pdf")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["content-security-policy"] == "sandbox"
+    assert "attachment" not in r.headers.get("content-disposition", "")
+    for nom in ("b.svg", "c.html"):
+        r = c.get(f"/r/pr-reviewer/fichiers/{nom}")
+        assert r.headers["content-disposition"].startswith("attachment")
+        assert r.headers["x-content-type-options"] == "nosniff"
+
+
+def test_carte_affiche_le_nom(resources_root):
+    fiche = resources_root / "resources" / "pr-reviewer" / "fiche.md"
+    fiche.write_text(fiche.read_text().replace("nom: PR Reviewer", "nom: Relecteur de PR", 1))
+    r = client(resources_root).get("/cartes")
+    assert "Relecteur de PR<" in r.text and 'href="/r/pr-reviewer"' in r.text
+
+
+def test_api_n_invalide(resources_root):
+    c = client(resources_root)
+    assert c.get("/api/search?n=0").status_code == 422
+    assert c.get("/api/search?n=101").status_code == 422
+
+
+def test_signature_fiche_supprimee(resources_root, monkeypatch):
+    from pathlib import Path
+
+    from claude_toolkit.web import app as appmod
+
+    reel = Path.stat
+
+    def stat(self, *a, **k):
+        if self.parent.name == "pr-reviewer" and self.name == "fiche.md":
+            raise FileNotFoundError
+        return reel(self, *a, **k)
+
+    monkeypatch.setattr(Path, "stat", stat)
+    appmod._signature(resources_root)

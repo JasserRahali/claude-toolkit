@@ -5,6 +5,10 @@ quand: You MUST use this before any creative work - creating features, building 
   adding functionality, modifying behavior, or planning anything new, in software
   or out of it (a talk, a business…
 statut: garde
+domaines:
+- conception
+- idee
+- fonctionnalite
 favori: false
 origine: trouve
 source:

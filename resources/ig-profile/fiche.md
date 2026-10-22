@@ -4,6 +4,10 @@ type: skill
 quand: Score an Instagram profile out of 100 against a 12-part rubric and rewrite
   the parts that lose points - name field, bio, link, highlights, pinned three, grid.
 statut: garde
+domaines:
+- instagram
+- profil
+- bio
 favori: false
 origine: trouve
 source:

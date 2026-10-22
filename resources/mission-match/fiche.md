@@ -5,6 +5,10 @@ quand: Score a freelance / portage salarial mission ad against the user's profil
   (Java/Spring senior, TJM, Paris or full remote) and say GO, A VOIR or PASSER in
   seconds.
 statut: garde
+domaines:
+- freelance
+- mission
+- scoring
 favori: false
 origine: trouve
 source:

@@ -4,6 +4,10 @@ type: skill
 quand: Use when you have a spec or requirements for a multi-step task, before touching
   code
 statut: garde
+domaines:
+- plan
+- conception
+- implementation
 favori: false
 origine: trouve
 source:

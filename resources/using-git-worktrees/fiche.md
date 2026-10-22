@@ -5,6 +5,10 @@ quand: Use when starting feature work that needs isolation from current workspac
   or before executing implementation plans - ensures an isolated workspace exists
   via native tools or git worktree fallback
 statut: garde
+domaines:
+- git
+- worktree
+- isolation
 favori: false
 origine: trouve
 source:

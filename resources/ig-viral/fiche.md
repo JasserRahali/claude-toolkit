@@ -5,6 +5,10 @@ quand: Go and find the reels that are actually working right now in the user's n
   rank them by how far each beat its own account, name the hook formula each one used,
   and turn that into a swipe file…
 statut: garde
+domaines:
+- instagram
+- veille
+- contenu
 favori: false
 origine: trouve
 source:

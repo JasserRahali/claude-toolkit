@@ -4,6 +4,10 @@ type: skill
 quand: Write the day's Instagram Stories - the frame-by-frame sequence, which stickers
   to use where, and the one that moves people into the DMs.
 statut: garde
+domaines:
+- instagram
+- story
+- contenu
 favori: false
 origine: trouve
 source:

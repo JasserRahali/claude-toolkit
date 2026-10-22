@@ -5,6 +5,10 @@ quand: Write an Instagram Reel from a raw idea - hook options off 26 formulas, t
   spoken script, the on-screen text, and a timed beat sheet - in the user's own voice
   and scored before they shoot it.
 statut: garde
+domaines:
+- instagram
+- reel
+- video
 favori: false
 origine: trouve
 source:

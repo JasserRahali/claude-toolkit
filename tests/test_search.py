@@ -47,3 +47,34 @@ def test_ecarte_cache_par_defaut(resources_root):
 
 def test_normaliser():
     assert normaliser("Écrire, une Légende!") == "ecrire une legende"
+
+
+def test_mot_court_exact_seulement():
+    from datetime import date
+
+    from claude_toolkit.fiche import Fiche
+    from claude_toolkit.search import search
+
+    def f(id, quand, domaines=()):
+        return Fiche(id=id, nom=id, type="skill", quand=quand, statut="garde", domaines=list(domaines),
+                     ajoute_le=date(2026, 1, 1))
+
+    fiches = [f("prof", "Score a profile"), f("rev", "Review", ["pr"]), f("rev2", "Relire la PR")]
+    assert {h.fiche.id for h in search(fiches, "pr")} == {"rev", "rev2"}
+
+
+def test_catalogue_reel():
+    from pathlib import Path
+
+    import pytest
+
+    from claude_toolkit.catalog import Catalog
+    from claude_toolkit.search import search
+
+    racine = Path(__file__).resolve().parent.parent
+    if not (racine / "resources").is_dir():
+        pytest.skip("pas de catalogue réel")
+    cat = Catalog.load(racine)
+    top = [h.fiche.id for h in search(cat.fiches, "relire une PR")[:3]]
+    assert {"requesting-code-review", "receiving-code-review"} & set(top)
+    assert search(cat.fiches, "caption insta")[0].fiche.id == "ig-caption"

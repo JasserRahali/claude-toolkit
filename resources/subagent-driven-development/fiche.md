@@ -4,6 +4,10 @@ type: skill
 quand: Use when executing implementation plans with independent tasks in the current
   session
 statut: garde
+domaines:
+- plan
+- agents
+- implementation
 favori: false
 origine: trouve
 source:

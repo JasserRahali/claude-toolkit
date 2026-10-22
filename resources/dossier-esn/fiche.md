@@ -5,6 +5,10 @@ quand: Interview the user to turn their real career into a fact-checked cv.md, t
   produce an ESN-format "dossier de compétences" master plus LinkedIn, Free-Work and
   Malt profile texts tuned to what the…
 statut: garde
+domaines:
+- freelance
+- cv
+- candidature
 favori: false
 origine: trouve
 source:

@@ -19,7 +19,7 @@ Retrouve dans les fiches de la toolkit (`resources/<id>/fiche.md`) ce que l'util
 2. **Chercher** : `toolkit search "<mots>" --json -n 5`.
    Si `toolkit` est introuvable, utiliser le repo directement :
    `TOOLKIT_ROOT=<repo> <repo>/.venv/bin/python -m claude_toolkit.cli search "<mots>" --json -n 5`
-   (`<repo>` = le dossier où la toolkit est clonée, indiqué dans son README).
+   (`<repo>` = la racine du plugin, soit deux dossiers au-dessus de ce `SKILL.md` : le dossier qui contient `.claude-plugin/plugin.json`).
    Pour le détail d'une fiche : `toolkit show <id> --json`.
 3. **Proposer 1 à 3 fiches**, pas plus : nom, type, pourquoi elle correspond, la phrase `quand` citée telle quelle, et la commande `installer` si elle existe.
 4. **Proposer d'installer** la ressource retenue. Ne lancer la commande `installer` qu'après un accord explicite.

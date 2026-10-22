@@ -4,6 +4,10 @@ type: skill
 quand: Write comments on other people's Instagram posts and reels that read as a person
   with an opinion, not a bot.
 statut: garde
+domaines:
+- instagram
+- commentaire
+- engagement
 favori: false
 origine: trouve
 source:

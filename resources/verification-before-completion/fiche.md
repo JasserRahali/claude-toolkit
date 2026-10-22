@@ -5,6 +5,10 @@ quand: Use when about to claim work is complete, fixed, or passing, before commi
   or creating PRs - requires running verification commands and confirming output before
   making any success claims…
 statut: garde
+domaines:
+- verification
+- tests
+- qualite
 favori: false
 origine: trouve
 source:

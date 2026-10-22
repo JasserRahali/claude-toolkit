@@ -1,8 +1,12 @@
 ---
 nom: ig-caption
 type: skill
-quand: Write the Instagram caption - the line that survives the "...
+quand: Write the Instagram caption - the line that survives the "... more" cut, the body, the single ask, the search terms and the three hashtags - and lint it before it goes out.
 statut: garde
+domaines:
+- instagram
+- legende
+- contenu
 favori: false
 origine: trouve
 source:

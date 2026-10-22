@@ -74,3 +74,33 @@ def test_import_affiche_ignores(tmp_path, capsys):
     (s / "SKILL.md").write_text("rien", encoding="utf-8")
     assert main(["--root", str(tmp_path), "import-installed", "--dir", str(tmp_path / "skills")]) == 0
     assert "Ignoré : " in capsys.readouterr().out
+
+
+def test_racine_inexistante(tmp_path, capsys):
+    assert main(["--root", str(tmp_path / "nope"), "check"]) == 1
+    assert "introuvable" in capsys.readouterr().err
+
+
+def test_env_inexistante(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("TOOLKIT_ROOT", str(tmp_path / "nope"))
+    assert main(["check"]) == 1
+    assert "introuvable" in capsys.readouterr().err
+
+
+def test_aucune_racine_trouvee(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv("TOOLKIT_ROOT", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert main(["check"]) == 1
+    assert "racine" in capsys.readouterr().err
+
+
+def test_serve_racine_inexistante(tmp_path, capsys):
+    assert main(["--root", str(tmp_path / "nope"), "serve"]) == 1
+
+
+def test_n_doit_etre_positif(resources_root):
+    import pytest
+
+    for n in ("0", "-2", "x"):
+        with pytest.raises(SystemExit):
+            main(["--root", str(resources_root), "search", "pr", "-n", n])

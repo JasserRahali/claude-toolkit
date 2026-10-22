@@ -11,7 +11,8 @@ Conception complète : [`docs/superpowers/specs/2026-10-22-claude-toolkit-design
 ```bash
 git clone <url-du-repo> ~/IdeaProjects/Claude_Toolkit
 cd ~/IdeaProjects/Claude_Toolkit
-python3 -m venv .venv
+brew install python@3.12              # macOS fournit python3 3.9 ; il faut Python >= 3.12
+python3.12 -m venv .venv
 .venv/bin/pip install -e ".[dev]"      # ou: .venv/bin/pip install -e .
 source .venv/bin/activate              # met la commande `toolkit` dans le PATH
 toolkit import-installed               # crée des fiches pour les skills/plugins déjà installés

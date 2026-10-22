@@ -4,6 +4,10 @@ type: skill
 quand: Post-mortem on what the user has already posted - which reels actually worked,
   why, and what to stop making.
 statut: garde
+domaines:
+- instagram
+- analytics
+- contenu
 favori: false
 origine: trouve
 source:

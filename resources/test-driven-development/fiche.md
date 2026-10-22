@@ -4,6 +4,10 @@ type: skill
 quand: Use when implementing any feature or bugfix, before writing implementation
   code
 statut: garde
+domaines:
+- tests
+- tdd
+- implementation
 favori: false
 origine: trouve
 source:

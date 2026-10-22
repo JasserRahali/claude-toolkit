@@ -12,12 +12,12 @@ from fastapi.templating import Jinja2Templates
 from markdown_it import MarkdownIt
 
 from claude_toolkit.catalog import Catalog
-from claude_toolkit.cli import hits_json
 from claude_toolkit.fiche import TYPES
-from claude_toolkit.search import search
+from claude_toolkit.search import hits_json, search
 
 HERE = Path(__file__).parent
 NB_DOMAINES = 8
+EXTENSIONS_INLINE = {"pdf", "txt", "md", "png", "jpg", "jpeg", "webp", "gif"}
 ICONES_SOURCE = {"reel": "📹", "github": "🔗", "article": "🔗", "youtube": "▶️", "pdf": "📄", "autre": "🔗"}
 LIBELLES_SOURCE = {"reel": "reel", "github": "GitHub", "article": "article", "youtube": "YouTube", "pdf": "PDF", "autre": "lien"}
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -35,7 +35,13 @@ def _signature(root: Path) -> tuple:
     resources = root / "resources"
     if not resources.is_dir():
         return ()
-    return tuple((p.parent.name, p.stat().st_mtime_ns) for p in sorted(resources.glob("*/fiche.md")))
+    sig = []
+    for p in sorted(resources.glob("*/fiche.md")):
+        try:
+            sig.append((p.parent.name, p.stat().st_mtime_ns))
+        except FileNotFoundError:
+            continue
+    return tuple(sig)
 
 
 def create_app(root: Path) -> FastAPI:
@@ -120,7 +126,10 @@ def create_app(root: Path) -> FastAPI:
         chemin = (dossier / nom).resolve()
         if not chemin.is_relative_to(dossier) or not chemin.is_file():
             return HTMLResponse("Introuvable", status_code=404)
-        return FileResponse(chemin)
+        entetes = {"X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"}
+        if chemin.suffix.lower().lstrip(".") in EXTENSIONS_INLINE:
+            return FileResponse(chemin, headers=entetes)
+        return FileResponse(chemin, filename=chemin.name, content_disposition_type="attachment", headers=entetes)
 
     @app.get("/api/search")
     def api_search(
@@ -128,7 +137,7 @@ def create_app(root: Path) -> FastAPI:
         type: list[str] = Query(default=[]),
         domaine: list[str] = Query(default=[]),
         statut: list[str] = Query(default=[]),
-        n: int = 10,
+        n: int = Query(10, ge=1, le=100),
     ):
         cat = catalogue()
         hits = search(

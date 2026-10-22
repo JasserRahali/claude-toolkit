@@ -4,6 +4,10 @@ type: skill
 quand: Use when creating new skills, editing existing skills, or verifying skills
   work before deployment
 statut: garde
+domaines:
+- skills
+- redaction
+- creation
 favori: false
 origine: trouve
 source:

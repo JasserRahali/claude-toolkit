@@ -4,6 +4,10 @@ type: skill
 quand: Build an Instagram carousel - the cover that earns the swipe, slide-by-slide
   copy, and the 1080x1350 files to upload.
 statut: garde
+domaines:
+- instagram
+- carrousel
+- contenu
 favori: false
 origine: trouve
 source:

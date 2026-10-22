@@ -5,7 +5,7 @@
 {% else %}
 {% for h in hits %}{% set f = h.fiche %}
 <a class="carte" href="/r/{{ f.id }}">
-  <span class="ligne"><span class="badge t-{{ f.type }}">{{ f.type|upper }}</span><span class="nom">{{ f.id }}</span>{% if f.favori %}<span class="etoile" title="Favori">⭐</span>{% endif %}</span>
+  <span class="ligne"><span class="badge t-{{ f.type }}">{{ f.type|upper }}</span><span class="nom">{{ f.nom }}</span>{% if f.favori %}<span class="etoile" title="Favori">⭐</span>{% endif %}</span>
   <span class="quand">🎯 {{ f.quand }}</span>
 </a>
 {% endfor %}

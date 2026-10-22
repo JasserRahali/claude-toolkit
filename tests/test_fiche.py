@@ -80,3 +80,19 @@ def test_favori_non_booleen_leve_FicheError():
 def test_source_sans_url_signalee():
     f = parse_fiche("---\nnom: A\nsource:\n  - type: github\n---\n", "x")
     assert "source sans url" in validate_fiche(f)
+
+
+def test_liste_erreur_nomme_le_champ():
+    import pytest
+
+    from claude_toolkit.fiche import FicheError, parse_fiche
+
+    with pytest.raises(FicheError, match="domaines : une liste est attendue"):
+        parse_fiche("---\nnom: a\ntype: skill\nquand: x\nstatut: garde\ndomaines: pr\n---\n", "a")
+
+
+def test_slug():
+    from claude_toolkit.fiche import slug
+
+    assert slug("Café Crème") == "cafe-creme"
+    assert slug("  --Hello__World!! ") == "hello-world"

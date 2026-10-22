@@ -4,6 +4,10 @@ type: skill
 quand: Use when completing tasks, implementing major features, or before merging to
   verify work meets requirements
 statut: garde
+domaines:
+- code-review
+- relecture
+- pr
 favori: false
 origine: trouve
 source:

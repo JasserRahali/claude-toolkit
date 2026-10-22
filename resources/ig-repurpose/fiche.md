@@ -4,6 +4,10 @@ type: skill
 quand: Turn one long asset - a YouTube video, podcast, livestream, newsletter, blog
   post or client call - into a week of reels and carousels.
 statut: garde
+domaines:
+- instagram
+- recyclage
+- contenu
 favori: false
 origine: trouve
 source:

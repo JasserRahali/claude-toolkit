@@ -5,6 +5,10 @@ quand: 'Build a complete, tailored application kit for one freelance / portage m
   in minutes: reordered dossier de compétences, a 5-line message to the recruiter,
   a one-page "30 premiers jours" note…'
 statut: garde
+domaines:
+- freelance
+- candidature
+- mission
 favori: false
 origine: trouve
 source:

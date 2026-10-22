@@ -13,36 +13,49 @@ from pathlib import Path
 from claude_toolkit.catalog import Catalog
 from claude_toolkit.fiche import Fiche
 from claude_toolkit.importer import importer_installes
-from claude_toolkit.search import search
+from claude_toolkit.search import hits_json, search
 
 DOSSIERS_PAR_DEFAUT = ("~/.claude/skills", "~/.copilot/skills", "~/.copilot/installed-plugins")
 
 
+class RacineError(Exception):
+    pass
+
+
+def _existante(chemin: str, origine: str) -> Path:
+    racine = Path(chemin).expanduser()
+    if not racine.is_dir():
+        raise RacineError(f"Racine introuvable ({origine}) : {racine}")
+    return racine
+
+
 def trouver_racine(arg: str | None) -> Path:
     if arg:
-        return Path(arg)
+        return _existante(arg, "--root")
     if os.environ.get("TOOLKIT_ROOT"):
-        return Path(os.environ["TOOLKIT_ROOT"])
+        return _existante(os.environ["TOOLKIT_ROOT"], "TOOLKIT_ROOT")
     courant = Path.cwd().resolve()
     for d in (courant, *courant.parents):
         if (d / "resources").is_dir() or (d / ".claude-plugin" / "plugin.json").is_file():
             return d
-    return courant
+    raise RacineError(
+        "Aucune racine de toolkit trouvée : lancez la commande dans le repo, "
+        "ou utilisez --root ou TOOLKIT_ROOT."
+    )
+
+
+def _entier_positif(texte: str) -> int:
+    try:
+        valeur = int(texte)
+    except ValueError:
+        valeur = 0
+    if valeur < 1:
+        raise argparse.ArgumentTypeError(f"entier positif attendu, reçu : {texte}")
+    return valeur
 
 
 def _json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2, default=str)
-
-
-def hits_json(hits, cat: Catalog) -> list[dict]:
-    return [
-        {
-            "id": h.fiche.id, "nom": h.fiche.nom, "type": h.fiche.type, "quand": h.fiche.quand,
-            "installer": h.fiche.installer, "domaines": h.fiche.domaines, "statut": h.fiche.statut,
-            "favori": h.fiche.favori, "score": h.score, "chemin": str(cat.dossier(h.fiche.id)),
-        }
-        for h in hits
-    ]
 
 
 def _cmd_search(args, cat: Catalog) -> int:
@@ -127,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--domaine", action="append", default=[])
     s.add_argument("--statut", action="append", default=[])
     s.add_argument("--json", action="store_true")
-    s.add_argument("-n", type=int, default=10)
+    s.add_argument("-n", type=_entier_positif, default=10)
     s.set_defaults(fn=_cmd_search)
 
     sh = sub.add_parser("show", help="afficher une fiche")
@@ -147,7 +160,12 @@ def main(argv: list[str] | None = None) -> int:
     sv.set_defaults(fn=_cmd_serve)
 
     args = p.parse_args(argv)
-    return args.fn(args, Catalog.load(trouver_racine(args.root)))
+    try:
+        racine = trouver_racine(args.root)
+    except RacineError as e:
+        print(e, file=sys.stderr)
+        return 1
+    return args.fn(args, Catalog.load(racine))
 
 
 if __name__ == "__main__":

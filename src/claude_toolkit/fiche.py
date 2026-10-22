@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -51,11 +52,16 @@ class Fiche:
     corps: str = ""
 
 
-def _liste(valeur) -> list[str]:
+def slug(texte: str) -> str:
+    sans_accents = "".join(c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", sans_accents.lower()).strip("-")
+
+
+def _liste(valeur, champ: str = "champ") -> list[str]:
     if valeur is None:
         return []
     if not isinstance(valeur, list):
-        raise FicheError("une liste est attendue")
+        raise FicheError(f"{champ} : une liste est attendue")
     return [str(v) for v in valeur]
 
 
@@ -106,13 +112,13 @@ def parse_fiche(text: str, id: str) -> Fiche:
             type=_str(data.get("type")),
             quand=str(data.get("quand", "") or ""),
             statut=_str(data.get("statut")),
-            fait=_liste(data.get("fait")),
-            installer=_liste(data.get("installer")),
-            domaines=_liste(data.get("domaines")),
+            fait=_liste(data.get("fait"), "fait"),
+            installer=_liste(data.get("installer"), "installer"),
+            domaines=_liste(data.get("domaines"), "domaines"),
             favori=_bool(data.get("favori")),
             origine=_str(data.get("origine", "trouve")),
             source=sources,
-            fichiers=_liste(data.get("fichiers")),
+            fichiers=_liste(data.get("fichiers"), "fichiers"),
             note=str(data.get("note", "") or ""),
             ajoute_le=_date(data.get("ajoute_le")),
             maj_le=_date(data.get("maj_le")),
