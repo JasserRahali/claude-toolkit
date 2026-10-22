@@ -51,3 +51,26 @@ def test_import_installed(tmp_path, capsys):
     assert main(["--root", str(tmp_path), "import-installed", "--dir", str(tmp_path / "skills")]) == 0
     assert "foo" in capsys.readouterr().out
     assert (tmp_path / "resources" / "foo" / "fiche.md").exists()
+
+
+def test_toolkit_root_env(resources_root, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("TOOLKIT_ROOT", str(resources_root))
+    monkeypatch.chdir(tmp_path)
+    assert main(["check"]) == 0
+    assert "✅ 3 fiches valides" in capsys.readouterr().out
+
+
+def test_racine_auto_detectee(resources_root, monkeypatch, capsys):
+    monkeypatch.delenv("TOOLKIT_ROOT", raising=False)
+    sous = resources_root / "resources" / "pr-reviewer"
+    monkeypatch.chdir(sous)
+    assert main(["check"]) == 0
+    assert "✅ 3 fiches valides" in capsys.readouterr().out
+
+
+def test_import_affiche_ignores(tmp_path, capsys):
+    s = tmp_path / "skills" / "casse"
+    s.mkdir(parents=True)
+    (s / "SKILL.md").write_text("rien", encoding="utf-8")
+    assert main(["--root", str(tmp_path), "import-installed", "--dir", str(tmp_path / "skills")]) == 0
+    assert "Ignoré : " in capsys.readouterr().out

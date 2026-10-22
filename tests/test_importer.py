@@ -43,3 +43,38 @@ def test_skill_de_plugin_et_nom_bizarre(tmp_path):
     res = tmp_path / "resources"
     assert importer_installes([plugins], res, AUJ) == ["my-weird-skill"]
     assert validate_fiche(load_fiche(res / "my-weird-skill")) == []
+
+
+def test_doublon_signale(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    faux_skill(a / "dup", "dup", "Fait dup.")
+    second = faux_skill(b / "dup", "dup", "Fait dup autrement.")
+    ignores: list[str] = []
+    assert importer_installes([a, b], tmp_path / "resources", AUJ, ignores=ignores) == ["dup"]
+    assert len(ignores) == 1 and str(second) in ignores[0]
+
+
+def test_skill_invalide_signale(tmp_path):
+    skills = tmp_path / "skills"
+    (skills / "casse").mkdir(parents=True)
+    casse = skills / "casse" / "SKILL.md"
+    casse.write_text("pas de front matter", encoding="utf-8")
+    faux_skill(skills / "vide", "vide", "")
+    ignores: list[str] = []
+    assert importer_installes([skills], tmp_path / "resources", AUJ, ignores=ignores) == []
+    assert len(ignores) == 2 and any(str(casse) in i for i in ignores)
+
+
+def test_dossier_skill_lien_symbolique(tmp_path):
+    reel = tmp_path / "ailleurs"
+    faux_skill(reel / "lie", "lie", "Fait lie.")
+    skills = tmp_path / "skills"
+    skills.mkdir()
+    (skills / "lie").symlink_to(reel / "lie", target_is_directory=True)
+    plugins = tmp_path / "plugins"
+    faux_skill(reel / "p" / "skills" / "lie2", "lie2", "Fait lie2.")
+    (plugins / "m").mkdir(parents=True)
+    (plugins / "m" / "p").symlink_to(reel / "p", target_is_directory=True)
+    (plugins / "m" / "boucle").symlink_to(plugins, target_is_directory=True)
+    res = tmp_path / "resources"
+    assert sorted(importer_installes([skills, plugins], res, AUJ)) == ["lie", "lie2"]

@@ -93,10 +93,13 @@ def _cmd_check(args, cat: Catalog) -> int:
 
 def _cmd_import(args, cat: Catalog) -> int:
     dossiers = [Path(d).expanduser() for d in (args.dir or DOSSIERS_PAR_DEFAUT)]
-    crees = importer_installes(dossiers, cat.root / "resources", date.today())
+    ignores: list[str] = []
+    crees = importer_installes(dossiers, cat.root / "resources", date.today(), ignores=ignores)
     for id in crees:
         print(id)
-    print(f"{len(crees)} fiche(s) créée(s)")
+    for ligne in ignores:
+        print(f"Ignoré : {ligne}")
+    print(f"{len(crees)} fiche(s) créée(s), {len(ignores)} ignoré(s)")
     return 0
 
 
