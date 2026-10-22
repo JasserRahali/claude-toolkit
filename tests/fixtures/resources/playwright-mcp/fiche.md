@@ -5,7 +5,7 @@ quand: "tu veux que Claude pilote un navigateur pour tester une page"
 statut: a-tester
 fait:
   - Ouvre une page et clique dessus
-  - Prend des captures d'écran
+  - Fait des captures d'écran
 installer:
   - claude mcp add playwright npx @playwright/mcp@latest
 domaines: [tests]
