@@ -1,0 +1,7 @@
+{
+  "name": "claude-toolkit",
+  "version": "0.1.0",
+  "description": "Ma boîte à outils IA : retrouver en une phrase le skill, l'agent, le MCP ou le plugin qu'on a déjà pour une tâche.",
+  "author": { "name": "Jasser Rahali" },
+  "skills": "./skills/"
+}
