@@ -1,0 +1,133 @@
+"""Ligne de commande : toolkit search | show | check | import-installed."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from dataclasses import asdict
+from datetime import date
+from pathlib import Path
+
+from claude_toolkit.catalog import Catalog
+from claude_toolkit.fiche import Fiche
+from claude_toolkit.importer import importer_installes
+from claude_toolkit.search import search
+
+DOSSIERS_PAR_DEFAUT = ("~/.claude/skills", "~/.copilot/skills", "~/.copilot/installed-plugins")
+
+
+def trouver_racine(arg: str | None) -> Path:
+    if arg:
+        return Path(arg)
+    if os.environ.get("TOOLKIT_ROOT"):
+        return Path(os.environ["TOOLKIT_ROOT"])
+    courant = Path.cwd().resolve()
+    for d in (courant, *courant.parents):
+        if (d / "resources").is_dir() or (d / ".claude-plugin" / "plugin.json").is_file():
+            return d
+    return courant
+
+
+def _json(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=2, default=str)
+
+
+def _cmd_search(args, cat: Catalog) -> int:
+    hits = search(
+        cat.fiches,
+        args.requete,
+        types=set(args.type) or None,
+        domaines=set(args.domaine) or None,
+        statuts=set(args.statut) or None,
+    )[: args.n]
+    if args.json:
+        print(_json([
+            {
+                "id": h.fiche.id, "nom": h.fiche.nom, "type": h.fiche.type, "quand": h.fiche.quand,
+                "installer": h.fiche.installer, "domaines": h.fiche.domaines, "statut": h.fiche.statut,
+                "favori": h.fiche.favori, "score": h.score, "chemin": str(cat.dossier(h.fiche.id)),
+            }
+            for h in hits
+        ]))
+    elif not hits:
+        print("Aucun résultat")
+    else:
+        for h in hits:
+            etoile = " ⭐" if h.fiche.favori else ""
+            print(f"[{h.fiche.type.upper()}] {h.fiche.id} — {h.fiche.quand}{etoile}")
+    return 0
+
+
+def _texte_fiche(f: Fiche) -> str:
+    lignes = [f"{f.nom} [{f.type}] ({f.statut})", "", "🎯 Utilise-le quand…", f"  {f.quand}"]
+    if f.fait:
+        lignes += ["", "Ce que ça fait", *(f"  - {p}" for p in f.fait)]
+    if f.installer:
+        lignes += ["", "Installer", *(f"  $ {c}" for c in f.installer)]
+    if f.note:
+        lignes += ["", f"Note : {f.note}"]
+    if f.corps.strip():
+        lignes += ["", f.corps.strip()]
+    return "\n".join(lignes)
+
+
+def _cmd_show(args, cat: Catalog) -> int:
+    f = cat.get(args.id)
+    if f is None:
+        print(f"Fiche inconnue : {args.id}")
+        return 1
+    print(_json(asdict(f)) if args.json else _texte_fiche(f))
+    return 0
+
+
+def _cmd_check(args, cat: Catalog) -> int:
+    for chemin, message in cat.erreurs:
+        print(f"{chemin}: {message}")
+    if cat.erreurs:
+        return 1
+    print(f"✅ {len(cat.fiches)} fiches valides")
+    return 0
+
+
+def _cmd_import(args, cat: Catalog) -> int:
+    dossiers = [Path(d).expanduser() for d in (args.dir or DOSSIERS_PAR_DEFAUT)]
+    crees = importer_installes(dossiers, cat.root / "resources", date.today())
+    for id in crees:
+        print(id)
+    print(f"{len(crees)} fiche(s) créée(s)")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="toolkit", description="Ma boîte à outils Claude")
+    p.add_argument("--root", help="racine du repo (sinon TOOLKIT_ROOT, sinon auto-détection)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("search", help="chercher une fiche")
+    s.add_argument("requete")
+    s.add_argument("--type", action="append", default=[])
+    s.add_argument("--domaine", action="append", default=[])
+    s.add_argument("--statut", action="append", default=[])
+    s.add_argument("--json", action="store_true")
+    s.add_argument("-n", type=int, default=10)
+    s.set_defaults(fn=_cmd_search)
+
+    sh = sub.add_parser("show", help="afficher une fiche")
+    sh.add_argument("id")
+    sh.add_argument("--json", action="store_true")
+    sh.set_defaults(fn=_cmd_show)
+
+    sub.add_parser("check", help="valider toutes les fiches").set_defaults(fn=_cmd_check)
+
+    im = sub.add_parser("import-installed", help="créer des fiches pour les skills déjà installés")
+    im.add_argument("--dir", action="append")
+    im.set_defaults(fn=_cmd_import)
+
+    args = p.parse_args(argv)
+    return args.fn(args, Catalog.load(trouver_racine(args.root)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
