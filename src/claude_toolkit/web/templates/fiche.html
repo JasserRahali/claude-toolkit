@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}{{ f.nom }} · Toolkit{% endblock %}
+{% block contenu %}
+<p class="retour"><a href="/">← Ma boîte</a></p>
+<article class="fiche">
+  <div class="ligne">
+    <span class="badge t-{{ f.type }}">{{ f.type|upper }}</span>
+    <span class="badge statut s-{{ f.statut }}">{{ {'a-tester': '🧪 à tester', 'garde': '✅ gardé', 'ecarte': '🗑 écarté'}[f.statut] }}</span>
+    {% if f.favori %}<span class="badge favori">⭐ Favori</span>{% endif %}
+  </div>
+  <h1>{{ f.nom }}</h1>
+  <div class="quand-box"><b>🎯 Utilise-le quand…</b> {{ f.quand }}</div>
+
+  {% if f.fait %}
+  <h2>Ce que ça fait</h2>
+  <ul class="fait">{% for p in f.fait %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if f.installer %}
+  <h2>Installer</h2>
+  {% for c in f.installer %}
+  <div class="cmd"><code>{{ c }}</code><button type="button" class="copier" data-copie="{{ c }}">📋 copier</button></div>
+  {% endfor %}
+  {% endif %}
+
+  {% if f.domaines %}
+  <div class="puces fixes">{% for d in f.domaines %}<a class="tag" href="/?domaine={{ d|urlencode }}">{{ d }}</a>{% endfor %}</div>
+  {% endif %}
+
+  {% if sources or f.fichiers %}
+  <ul class="sources">
+    {% for s in sources %}
+    <li>{{ s.icone }} {% if s.createur %}Vu sur : {% endif %}{% if s.sure %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.libelle }}</a>{% else %}{{ s.libelle }} ({{ s.url }}){% endif %}{% if s.createur %} {{ s.createur }}{% endif %}{% if s.date %} ({{ s.date }}){% endif %}</li>
+    {% endfor %}
+    {% for nom in f.fichiers %}
+    <li>📎 <a href="/r/{{ f.id }}/fichiers/{{ nom|urlencode }}">{{ nom }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if f.note %}<p class="note">✏️ <i>Ma note : {{ f.note }}</i></p>{% endif %}
+
+  {% if corps_html %}<div class="corps">{{ corps_html|safe }}</div>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if vide %}
+<p class="vide">Ta boîte est vide pour l'instant. Lance <code>toolkit import-installed</code> ou ajoute ta première ressource.</p>
+{% elif not hits %}
+<p class="vide">Rien pour « {{ q }} ». Essaie avec d'autres mots.</p>
+{% else %}
+{% for h in hits %}{% set f = h.fiche %}
+<a class="carte" href="/r/{{ f.id }}">
+  <span class="ligne"><span class="badge t-{{ f.type }}">{{ f.type|upper }}</span><span class="nom">{{ f.id }}</span>{% if f.favori %}<span class="etoile" title="Favori">⭐</span>{% endif %}</span>
+  <span class="quand">🎯 {{ f.quand }}</span>
+</a>
+{% endfor %}
+{% endif %}

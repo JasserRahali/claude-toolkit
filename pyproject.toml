@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dependencies = ["fastapi", "jinja2", "uvicorn", "pyyaml", "markdown-it-py", "rapidfuzz"]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx"]
+dev = ["pytest", "httpx", "httpx2"]
 
 [project.scripts]
 toolkit = "claude_toolkit.cli:main"
@@ -19,3 +19,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"claude_toolkit.web" = ["templates/*.html", "static/*"]

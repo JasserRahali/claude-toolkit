@@ -1,4 +1,4 @@
-"""Ligne de commande : toolkit search | show | check | import-installed."""
+"""Ligne de commande : toolkit search | show | check | import-installed | serve."""
 
 from __future__ import annotations
 
@@ -34,6 +34,17 @@ def _json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2, default=str)
 
 
+def hits_json(hits, cat: Catalog) -> list[dict]:
+    return [
+        {
+            "id": h.fiche.id, "nom": h.fiche.nom, "type": h.fiche.type, "quand": h.fiche.quand,
+            "installer": h.fiche.installer, "domaines": h.fiche.domaines, "statut": h.fiche.statut,
+            "favori": h.fiche.favori, "score": h.score, "chemin": str(cat.dossier(h.fiche.id)),
+        }
+        for h in hits
+    ]
+
+
 def _cmd_search(args, cat: Catalog) -> int:
     hits = search(
         cat.fiches,
@@ -43,14 +54,7 @@ def _cmd_search(args, cat: Catalog) -> int:
         statuts=set(args.statut) or None,
     )[: args.n]
     if args.json:
-        print(_json([
-            {
-                "id": h.fiche.id, "nom": h.fiche.nom, "type": h.fiche.type, "quand": h.fiche.quand,
-                "installer": h.fiche.installer, "domaines": h.fiche.domaines, "statut": h.fiche.statut,
-                "favori": h.fiche.favori, "score": h.score, "chemin": str(cat.dossier(h.fiche.id)),
-            }
-            for h in hits
-        ]))
+        print(_json(hits_json(hits, cat)))
     elif not hits:
         print("Aucun résultat")
     else:
@@ -103,6 +107,15 @@ def _cmd_import(args, cat: Catalog) -> int:
     return 0
 
 
+def _cmd_serve(args, cat: Catalog) -> int:
+    import uvicorn
+
+    from claude_toolkit.web.app import create_app
+
+    uvicorn.run(create_app(cat.root), host=args.host, port=args.port)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="toolkit", description="Ma boîte à outils Claude")
     p.add_argument("--root", help="racine du repo (sinon TOOLKIT_ROOT, sinon auto-détection)")
@@ -127,6 +140,11 @@ def main(argv: list[str] | None = None) -> int:
     im = sub.add_parser("import-installed", help="créer des fiches pour les skills déjà installés")
     im.add_argument("--dir", action="append")
     im.set_defaults(fn=_cmd_import)
+
+    sv = sub.add_parser("serve", help="lancer le site local")
+    sv.add_argument("--port", type=int, default=8080)
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.set_defaults(fn=_cmd_serve)
 
     args = p.parse_args(argv)
     return args.fn(args, Catalog.load(trouver_racine(args.root)))
