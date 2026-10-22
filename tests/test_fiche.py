@@ -1,0 +1,66 @@
+import dataclasses
+
+import pytest
+
+from claude_toolkit.fiche import (
+    Source,
+    FicheError,
+    load_fiche,
+    parse_fiche,
+    render_fiche,
+    validate_fiche,
+)
+
+IDS = ["pr-reviewer", "playwright-mcp", "ig-reel-writer"]
+
+
+def charge(root, id):
+    return load_fiche(root / "resources" / id)
+
+
+def test_parse_fiche_complete(resources_root):
+    f = charge(resources_root, "pr-reviewer")
+    assert f.type == "skill"
+    assert f.favori is True
+    assert f.domaines == ["java", "code-review", "github"]
+    assert f.source[0].type == "reel"
+    assert f.corps.strip()
+
+
+@pytest.mark.parametrize("id", IDS)
+def test_round_trip(resources_root, id):
+    f = charge(resources_root, id)
+    assert parse_fiche(render_fiche(f), f.id) == f
+
+
+def test_yaml_invalide_leve_FicheError():
+    with pytest.raises(FicheError):
+        parse_fiche("---\nnom: [oups\n---\ncorps", "x")
+
+
+def test_sans_front_matter_leve_FicheError():
+    with pytest.raises(FicheError):
+        parse_fiche("# juste du texte", "x")
+
+
+@pytest.mark.parametrize("id", IDS)
+def test_validate_ok(resources_root, id):
+    assert validate_fiche(charge(resources_root, id)) == []
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"type": "truc"},
+        {"statut": "fini"},
+        {"quand": ""},
+        {"quand": "x" * 201},
+        {"fait": ["a", "b", "c", "d"]},
+        {"id": "PR_Reviewer"},
+        {"domaines": ["Code Review"]},
+        {"source": [Source(type="tiktok", url="https://x.y")]},
+    ],
+)
+def test_validate_erreurs(resources_root, changes):
+    f = dataclasses.replace(charge(resources_root, "pr-reviewer"), **changes)
+    assert validate_fiche(f)
