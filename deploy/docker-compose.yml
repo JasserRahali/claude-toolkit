@@ -17,6 +17,12 @@ services:
       - ./data:/data/state
       - ./ssh:/home/app/.ssh:ro
     mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 1m
+      timeout: 10s
+      start_period: 30s
+      retries: 3
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }

@@ -40,10 +40,10 @@ def _contient(fichiers: list[str], nom: str) -> bool:
     return any(f == nom or f.endswith("/" + nom) for f in fichiers)
 
 
-def _type_github(nom: str, fichiers: list[str]) -> str:
-    if _contient(fichiers, ".claude-plugin/marketplace.json") or _contient(fichiers, ".claude-plugin/plugin.json"):
+def _type_github(nom: str, fichiers: list[str], a_marketplace: bool) -> str:
+    if a_marketplace or _contient(fichiers, ".claude-plugin/plugin.json"):
         return "plugin"
-    if any(f.endswith("SKILL.md") for f in fichiers):
+    if _contient(fichiers, "SKILL.md"):
         return "skill"
     if "mcp" in nom.lower():
         return "mcp"
@@ -53,11 +53,12 @@ def _type_github(nom: str, fichiers: list[str]) -> str:
 def _brouillon_github(url: str, extrait: Extrait) -> Brouillon:
     owner, _, repo = (extrait.titre or "").partition("/")
     fichiers = extrait.meta.get("fichiers", [])
-    installer = [f"/plugin marketplace add {owner}/{repo}"] if _contient(fichiers, ".claude-plugin/marketplace.json") else []
+    a_marketplace = _contient(fichiers, ".claude-plugin/marketplace.json")
+    installer = [f"/plugin marketplace add {owner}/{repo}"] if a_marketplace else []
     quand = (extrait.meta.get("description") or "")[:200]
     return Brouillon(
         nom=repo,
-        type=_type_github(repo, fichiers),
+        type=_type_github(repo, fichiers, a_marketplace),
         quand=quand,
         installer=installer,
         source_type="github",

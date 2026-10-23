@@ -205,3 +205,13 @@ def test_signature_fiche_supprimee(resources_root, monkeypatch):
 
     monkeypatch.setattr(Path, "stat", stat)
     appmod._signature(resources_root)
+
+
+def test_situations_yaml_malformee_page_erreur_lisible(resources_root):
+    (resources_root / "situations.yaml").write_text(
+        "- id: debug\n  emoji: \"🐛\"\n", encoding="utf-8"
+    )
+    r = client(resources_root).get("/")
+    assert r.status_code == 500
+    assert "Traceback" not in r.text
+    assert "titre" in r.text

@@ -25,6 +25,13 @@ def test_github_skill():
     assert b.installer == []
 
 
+def test_github_pas_skill_faux_positif_suffixe():
+    """MYNOTSKILL.md ne doit pas être pris pour un SKILL.md (juste un endswith trop permissif)."""
+    e = Extrait(titre="obra/outil", meta={"description": "d", "fichiers": ["docs/MYNOTSKILL.md"]})
+    b = brouillon_depuis("https://github.com/obra/outil", e)
+    assert b.type != "skill"
+
+
 def test_github_mcp_quand_rien_ne_correspond():
     e = Extrait(titre="obra/mon-mcp", meta={"description": "d", "fichiers": ["src/index.ts"]})
     b = brouillon_depuis("https://github.com/obra/mon-mcp", e)

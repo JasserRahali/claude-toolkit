@@ -1,7 +1,9 @@
 from pathlib import Path
 
+import pytest
+
 from claude_toolkit.cli import main
-from claude_toolkit.fiche import Fiche
+from claude_toolkit.fiche import Fiche, FicheError
 from claude_toolkit.situations import Situation, charger_situations, grouper, situations_inconnues
 
 RACINE_PROJET = Path(__file__).resolve().parent.parent
@@ -30,6 +32,14 @@ def test_charger_situations_ordre():
 
 def test_charger_situations_absent(tmp_path):
     assert charger_situations(tmp_path) == []
+
+
+def test_charger_situations_entree_malformee_leve_ficheerror(tmp_path):
+    (tmp_path / "situations.yaml").write_text(
+        "- id: debug\n  emoji: \"🐛\"\n", encoding="utf-8"
+    )
+    with pytest.raises(FicheError, match="titre"):
+        charger_situations(tmp_path)
 
 
 def test_grouper_meilleur_et_exclusions():
@@ -73,3 +83,13 @@ def test_situation_inconnue_signalee(resources_root, capsys):
     )
     assert main(["--root", str(resources_root), "check"]) == 1
     assert "situation inconnue « debgu »" in capsys.readouterr().out
+
+
+def test_cli_check_situations_yaml_malformee_erreur_lisible(resources_root, capsys):
+    (resources_root / "situations.yaml").write_text(
+        "- id: debug\n  emoji: \"🐛\"\n", encoding="utf-8"
+    )
+    assert main(["--root", str(resources_root), "check"]) == 1
+    sortie = capsys.readouterr().out
+    assert "titre" in sortie
+    assert "Traceback" not in sortie

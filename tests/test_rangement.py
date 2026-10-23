@@ -120,6 +120,16 @@ def test_pdf_deplace(resources_root, tmp_path):
     assert not (data / "tmp" / nom_tmp).exists()
 
 
+def test_pdf_temp_expire_leve_ficheerror_sans_rien_ecrire(resources_root, tmp_path):
+    """Un pdf_temp au format valide mais absent du disque (expiré/GC'd) ne doit rien écrire."""
+    data = _data_dir(tmp_path)
+    nom_tmp = "b" * 32 + ".pdf"
+    f = Formulaire(nom="Doc Expire", situations=["debug"], source_type="pdf", pdf_temp=nom_tmp)
+    with pytest.raises(FicheError, match="expiré"):
+        ranger(resources_root, data, f, AUJ)
+    assert not (resources_root / "resources" / "doc-expire").exists()
+
+
 def test_sans_situation_leve(resources_root, tmp_path):
     with pytest.raises(FicheError):
         ranger(resources_root, _data_dir(tmp_path), Formulaire(nom="X", situations=[]), AUJ)

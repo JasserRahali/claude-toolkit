@@ -1,3 +1,4 @@
+import asyncio
 import io
 
 import pytest
@@ -129,6 +130,81 @@ def test_ranger_pdf_temp_malveillant_422(resources_root, tmp_path):
         data={"nom": "Vol", "situations": ["debug"], "source_type": "pdf", "pdf_temp": "../../x.pdf"},
     )
     assert r.status_code == 422
+
+
+def _hors_event_loop(appel) -> bool:
+    """True si `appel()` a tourné sur un thread sans boucle asyncio en cours (donc hors event loop)."""
+    try:
+        asyncio.get_running_loop()
+        return False
+    except RuntimeError:
+        return True
+
+
+def test_ranger_post_hors_event_loop(resources_root, tmp_path, monkeypatch):
+    """ranger() est bloquant (écrit sur disque) : il doit tourner hors de la boucle asyncio."""
+    resultats = {}
+    ranger_origine = appmod.ranger
+
+    def espion(*a, **k):
+        resultats["ranger"] = _hors_event_loop(lambda: None)
+        return ranger_origine(*a, **k)
+
+    monkeypatch.setattr(appmod, "ranger", espion)
+    c = client(resources_root, data_dir=tmp_path / "data")
+    r = c.post("/ranger", data={"nom": "Mon Skill", "situations": ["debug"]}, follow_redirects=False)
+    assert r.status_code == 303
+    assert resultats["ranger"] is True
+
+
+def test_ranger_post_enregistrer_hors_event_loop(resources_root, tmp_path, monkeypatch):
+    """depot.enregistrer() fait du git pull/push (réseau, jusqu'à 30s) : doit tourner hors de la boucle."""
+
+    class FauxDepot:
+        def rafraichir(self):
+            pass
+
+        def enregistrer(self, chemins, message):
+            resultats["enregistrer"] = _hors_event_loop(lambda: None)
+            return None
+
+    resultats = {}
+    depot = FauxDepot()
+    c = client(resources_root, data_dir=tmp_path / "data", depot=depot)
+    r = c.post("/ranger", data={"nom": "Mon Skill", "situations": ["debug"]}, follow_redirects=False)
+    assert r.status_code == 303
+    assert resultats["enregistrer"] is True
+
+
+def test_ajouter_post_pdf_extraction_hors_event_loop(resources_root, tmp_path, monkeypatch):
+    """extraire_pdf() est bloquant (parsing disque) : doit tourner hors de la boucle asyncio."""
+    resultats = {}
+
+    def faux_extraire_pdf(chemin):
+        resultats["extraire_pdf"] = _hors_event_loop(lambda: None)
+        return None
+
+    monkeypatch.setattr(appmod, "extraire_pdf", faux_extraire_pdf)
+    c = client(resources_root, data_dir=tmp_path / "data")
+    r = c.post("/ajouter", files={"pdf": ("x.pdf", io.BytesIO(b"%PDF-1.4 x"), "application/pdf")})
+    assert r.status_code == 200
+    assert resultats["extraire_pdf"] is True
+
+
+def test_ajouter_post_texte_extraction_hors_event_loop(resources_root, tmp_path, monkeypatch):
+    """_brouillon_extraction() peut appeler le réseau (extraction de lien) : doit tourner hors de la boucle."""
+    resultats = {}
+    brouillon_extraction_origine = appmod._brouillon_extraction
+
+    def espion(*a, **k):
+        resultats["brouillon"] = _hors_event_loop(lambda: None)
+        return brouillon_extraction_origine(*a, **k)
+
+    monkeypatch.setattr(appmod, "_brouillon_extraction", espion)
+    c = client(resources_root, data_dir=tmp_path / "data")
+    r = c.post("/ajouter", data={"texte": "un texte sans lien"})
+    assert r.status_code == 200
+    assert resultats["brouillon"] is True
 
 
 def test_depot_appele(resources_root, tmp_path):

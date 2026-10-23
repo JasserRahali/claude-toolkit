@@ -202,3 +202,40 @@ def test_rafraichir_respecte_intervalle(remote_et_clone: tuple[Path, Path]) -> N
     depot_sans_intervalle.rafraichir()
 
     assert (clone / "ailleurs.md").exists()
+
+
+def test_enregistrer_conflit_distant_ne_committe_pas_de_marqueurs(remote_et_clone: tuple[Path, Path]) -> None:
+    """Le remote et le clone modifient tous les deux fiche.md : jamais de marqueurs de conflit committés,
+    et le contenu local (celui qu'on vient d'écrire) doit rester préservé dans un commit."""
+    remote, clone = remote_et_clone
+    dossier = clone / "resources" / "x"
+    dossier.mkdir(parents=True)
+    (dossier / "fiche.md").write_text("contenu initial\n", encoding="utf-8")
+    _git(clone, "add", "--", "resources/x/fiche.md")
+    _git(clone, "commit", "-m", "fiche initiale")
+    _git(clone, "push", "origin", "main")
+
+    autre_clone = clone.parent / "autre-clone"
+    _git(clone.parent, "clone", str(remote), str(autre_clone))
+    _configurer_identite(autre_clone)
+    (autre_clone / "resources" / "x" / "fiche.md").write_text("contenu distant\n", encoding="utf-8")
+    _git(autre_clone, "add", "--", "resources/x/fiche.md")
+    _git(autre_clone, "commit", "-m", "modif distante")
+    _git(autre_clone, "push", "origin", "main")
+
+    depot = Depot(clone, actif=True)
+    (dossier / "fiche.md").write_text("contenu local\n", encoding="utf-8")
+
+    resultat = depot.enregistrer([Path("resources/x/fiche.md")], "range x")
+
+    assert resultat == MESSAGE_NON_ENVOYE
+    assert (dossier / "fiche.md").read_text(encoding="utf-8") == "contenu local\n"
+    assert "<<<<<<<" not in (dossier / "fiche.md").read_text(encoding="utf-8")
+    assert "range x" in _log_messages(clone)
+    assert "range x" not in _log_messages(remote)
+    assert "modif distante" not in (dossier / "fiche.md").read_text(encoding="utf-8")
+
+    statut = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=clone, capture_output=True, text=True, check=True
+    ).stdout
+    assert statut.strip() == ""

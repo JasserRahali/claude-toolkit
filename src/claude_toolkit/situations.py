@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from claude_toolkit.fiche import Fiche
+from claude_toolkit.fiche import Fiche, FicheError
 from claude_toolkit.search import search
 
 
@@ -24,10 +24,16 @@ def charger_situations(root: Path) -> list[Situation]:
     if not fichier.is_file():
         return []
     data = yaml.safe_load(fichier.read_text(encoding="utf-8")) or []
-    return [
-        Situation(id=str(d["id"]), emoji=str(d["emoji"]), titre=dict(d["titre"]), sous=dict(d["sous"]))
-        for d in data
-    ]
+    situations = []
+    for i, d in enumerate(data):
+        try:
+            situations.append(
+                Situation(id=str(d["id"]), emoji=str(d["emoji"]), titre=dict(d["titre"]), sous=dict(d["sous"]))
+            )
+        except KeyError as e:
+            entree = d.get("id", f"entrée {i}") if isinstance(d, dict) else f"entrée {i}"
+            raise FicheError(f"situations.yaml : « {entree} » : clé manquante {e}") from e
+    return situations
 
 
 @dataclass

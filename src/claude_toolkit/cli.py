@@ -12,7 +12,7 @@ from pathlib import Path
 
 from claude_toolkit.catalog import Catalog
 from claude_toolkit.depot import Depot
-from claude_toolkit.fiche import Fiche
+from claude_toolkit.fiche import Fiche, FicheError
 from claude_toolkit.importer import importer_installes
 from claude_toolkit.search import hits_json, search
 from claude_toolkit.situations import charger_situations, situations_inconnues
@@ -104,7 +104,11 @@ def _cmd_show(args, cat: Catalog) -> int:
 def _cmd_check(args, cat: Catalog) -> int:
     for chemin, message in cat.erreurs:
         print(f"{chemin}: {message}")
-    situations = charger_situations(cat.root)
+    try:
+        situations = charger_situations(cat.root)
+    except FicheError as e:
+        print(str(e))
+        return 1
     inconnues = situations_inconnues(cat.fiches, situations)
     for fiche_id, situation_id in inconnues:
         print(f"{fiche_id}: situation inconnue « {situation_id} »")

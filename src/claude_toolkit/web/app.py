@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import quote, urlparse
 
 from fastapi import FastAPI, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -163,6 +164,11 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
         base = data_dir if data_dir is not None else root / "data"
         return base / "tmp"
 
+    @app.exception_handler(FicheError)
+    async def fiche_error_handler(request: Request, exc: FicheError) -> HTMLResponse:
+        """Erreur de configuration (ex. situations.yaml malformé) : page lisible plutôt qu'une trace."""
+        return HTMLResponse(f"<h1>Erreur de configuration</h1><p>{exc}</p>", status_code=500)
+
     @app.middleware("http")
     async def verifier_origine(request: Request, call_next):
         if request.method == "POST":
@@ -249,7 +255,7 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
 
     @app.post("/ajouter", response_class=HTMLResponse)
     async def ajouter_post(request: Request):
-        cat = catalogue()
+        cat = await run_in_threadpool(catalogue)
         form = await request.form()
         tmp = data_tmp()
         tmp.mkdir(parents=True, exist_ok=True)
@@ -262,25 +268,33 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
                 return templates.TemplateResponse(request, "ajouter.html", ctx, status_code=413)
             nom_tmp = f"{uuid.uuid4().hex}.pdf"
             (tmp / nom_tmp).write_bytes(data)
-            try:
-                brouillon = brouillon_pdf(pdf.filename, extraire_pdf(tmp / nom_tmp))
-            except ExtractionError as e:
-                brouillon = brouillon_pdf(pdf.filename, None, str(e))
+
+            def extraire_brouillon_pdf() -> Brouillon:
+                try:
+                    return brouillon_pdf(pdf.filename, extraire_pdf(tmp / nom_tmp))
+                except ExtractionError as e:
+                    return brouillon_pdf(pdf.filename, None, str(e))
+
+            brouillon = await run_in_threadpool(extraire_brouillon_pdf)
             f = _formulaire_depuis_brouillon(brouillon, pdf_temp=nom_tmp)
             return rendre_ranger(request, cat, f, brouillon.message)
-        brouillon = _brouillon_extraction(texte=form.get("texte") or "")
+        brouillon = await run_in_threadpool(_brouillon_extraction, texte=form.get("texte") or "")
         return rendre_ranger(request, cat, _formulaire_depuis_brouillon(brouillon), brouillon.message)
 
     @app.post("/ranger")
     async def ranger_post(request: Request):
-        cat = catalogue()
+        cat = await run_in_threadpool(catalogue)
         form = await request.form()
         f = _formulaire_depuis_form(form)
         try:
-            id, chemins = ranger(root, data_tmp().parent, f, date.today())
+            id, chemins = await run_in_threadpool(ranger, root, data_tmp().parent, f, date.today())
         except FicheError as e:
             return rendre_ranger(request, cat, f, erreurs=str(e).split("; "), code=422)
-        message = depot.enregistrer(chemins, f"toolkit: range {id}") if depot is not None else None
+        message = (
+            await run_in_threadpool(depot.enregistrer, chemins, f"toolkit: range {id}")
+            if depot is not None
+            else None
+        )
         cible = f"/s/{f.situations[0]}?range={quote(id)}"
         if message:
             cible += "&msg=" + quote(message)

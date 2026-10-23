@@ -48,15 +48,32 @@ class Depot:
         except Exception:
             _logger.exception("échec de l'abandon du rebase bloqué")
 
-    def _pull(self) -> None:
+    def _pull(self) -> bool:
+        """Tire le dépôt (rebase + autostash). Renvoie True si le pull a réussi, False sinon.
+
+        En cas d'échec (y compris conflit de rebase), abandonne un rebase resté bloqué pour
+        laisser le dépôt dans un état sain.
+        """
         try:
             resultat = self._git("pull", "--rebase", "--autostash")
-            if resultat.returncode != 0:
-                _logger.error("git pull a échoué : %s", resultat.stderr.decode(errors="replace"))
-                self._abandonner_rebase_bloque()
         except Exception:
             _logger.exception("échec du git pull")
             self._abandonner_rebase_bloque()
+            return False
+        if resultat.returncode != 0:
+            _logger.error("git pull a échoué : %s", resultat.stderr.decode(errors="replace"))
+            self._abandonner_rebase_bloque()
+            return False
+        return True
+
+    def _conflits_presents(self) -> bool:
+        """Vrai si le dépôt a des chemins non fusionnés (signe de marqueurs de conflit potentiels)."""
+        try:
+            resultat = self._git("diff", "--name-only", "--diff-filter=U")
+        except Exception:
+            _logger.exception("échec de la détection de conflits")
+            return True
+        return bool(resultat.stdout.decode(errors="replace").strip())
 
     def rafraichir(self) -> None:
         """Pull le dépôt si actif et si le dernier pull date de plus de intervalle_pull secondes.
@@ -77,17 +94,31 @@ class Depot:
             self._verrou.release()
 
     def enregistrer(self, chemins: list[Path], message: str) -> str | None:
-        """Ajoute, committe et pousse les chemins donnés. Renvoie None si poussé, sinon un message d'attente."""
+        """Committe localement les chemins donnés, tire, puis pousse.
+
+        Committer *avant* de tirer garantit que la fiche qu'on vient d'écrire est toujours
+        préservée dans un commit local, et qu'aucun pop d'autostash ne peut laisser de
+        marqueurs de conflit dans l'arbre de travail (il n'y a plus rien à stasher : l'arbre
+        est propre au moment du pull). Un conflit de rebase (divergence réelle avec le remote)
+        est abandonné par _pull() via _abandonner_rebase_bloque(), ce qui restaure le commit
+        local tel quel, sans jamais pousser ni committer de marqueurs.
+        Renvoie None si poussé, sinon un message d'attente (le commit local reste en place).
+        """
         if not self.actif:
             return None
         with self._verrou:
-            self._pull()
             try:
                 self._git("add", "--", *(str(c) for c in chemins))
                 self._git("commit", "-m", f"{message}\n\n{TRAILER}")
+            except Exception:
+                _logger.exception("échec du commit local git (add/commit)")
+                return MESSAGE_NON_ENVOYE
+            if not self._pull() or self._conflits_presents():
+                return MESSAGE_NON_ENVOYE
+            try:
                 resultat_push = self._git("push")
             except Exception:
-                _logger.exception("échec de l'enregistrement git (add/commit/push)")
+                _logger.exception("échec du push git")
                 return MESSAGE_NON_ENVOYE
             if resultat_push.returncode == 0:
                 return None

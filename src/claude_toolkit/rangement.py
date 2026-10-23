@@ -145,14 +145,17 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     if erreurs:
         raise FicheError("; ".join(erreurs))
 
+    source_pdf = data_dir / "tmp" / f.pdf_temp if pdf_cible_nom else None
+    if source_pdf is not None and not source_pdf.exists():
+        raise FicheError("Le PDF temporaire a expiré, renvoie-le")
+
     dossier = root / "resources" / id
     dossier.mkdir(parents=True, exist_ok=True)
     chemin_fiche = dossier / "fiche.md"
     chemin_fiche.write_text(render_fiche(fiche), encoding="utf-8")
     chemins = [chemin_fiche]
 
-    if pdf_cible_nom:
-        source_pdf = data_dir / "tmp" / f.pdf_temp
+    if source_pdf is not None:
         cible_pdf = dossier / pdf_cible_nom
         shutil.move(str(source_pdf), str(cible_pdf))
         chemins.append(cible_pdf)
