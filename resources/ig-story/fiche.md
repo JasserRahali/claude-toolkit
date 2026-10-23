@@ -8,6 +8,9 @@ domaines:
 - instagram
 - story
 - contenu
+situations:
+- insta
+comment: 'Dis : « écris mes stories du jour »'
 favori: false
 origine: trouve
 source:

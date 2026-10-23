@@ -4,10 +4,16 @@ type: skill
 quand: Use when facing 2+ independent tasks that can be worked on without shared state
   or sequential dependencies
 statut: garde
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - agents
 - parallelisme
 - orchestration
+situations:
+- feature
+comment: 'Dis : « ces tâches sont indépendantes, lance-les en parallèle »'
 favori: false
 origine: trouve
 source:

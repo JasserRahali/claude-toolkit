@@ -8,6 +8,9 @@ domaines:
 - instagram
 - reponse
 - commentaire
+situations:
+- insta
+comment: 'Dis : « réponds aux commentaires de mon post »'
 favori: false
 origine: trouve
 source:

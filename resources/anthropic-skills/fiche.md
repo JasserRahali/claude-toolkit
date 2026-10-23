@@ -17,6 +17,9 @@ domaines:
 - skills
 - claude-code
 - documents
+situations:
+- creer
+comment: Pour t'inspirer
 favori: false
 origine: trouve
 source:

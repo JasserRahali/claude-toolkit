@@ -14,6 +14,11 @@ installer:
 domaines:
 - reverse-engineering
 - mcp
+situations:
+- comprendre
+meilleur:
+- comprendre
+comment: 'Dis : « explique comment marche cette app »'
 favori: false
 origine: trouve
 source:

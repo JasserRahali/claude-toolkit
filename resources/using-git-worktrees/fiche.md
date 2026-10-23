@@ -5,10 +5,16 @@ quand: Use when starting feature work that needs isolation from current workspac
   or before executing implementation plans - ensures an isolated workspace exists
   via native tools or git worktree fallback
 statut: garde
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - git
 - worktree
 - isolation
+situations:
+- feature
+comment: 'Dis : « isole ce travail dans un nouveau worktree »'
 favori: false
 origine: trouve
 source:

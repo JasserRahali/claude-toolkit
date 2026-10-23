@@ -5,10 +5,17 @@ quand: Score a freelance / portage salarial mission ad against the user's profil
   (Java/Spring senior, TJM, Paris or full remote) and say GO, A VOIR or PASSER in
   seconds.
 statut: garde
+fait:
+- 'Colle une annonce : GO, À VOIR ou PASSER en 10 secondes.'
 domaines:
 - freelance
 - mission
 - scoring
+situations:
+- mission
+meilleur:
+- mission
+comment: Colle l'annonce et dis « score-la »
 favori: false
 origine: trouve
 source:

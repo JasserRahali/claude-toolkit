@@ -4,10 +4,18 @@ type: skill
 quand: Use when you have a spec or requirements for a multi-step task, before touching
   code
 statut: garde
+fait:
+- Découpe en petites étapes vérifiables.
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - plan
 - conception
 - implementation
+situations:
+- feature
+comment: 'Dis : « fais le plan »'
 favori: false
 origine: trouve
 source:

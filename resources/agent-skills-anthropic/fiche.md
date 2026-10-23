@@ -12,6 +12,9 @@ fait:
 domaines:
 - skills
 - claude-code
+situations:
+- creer
+comment: À lire (10 min)
 favori: false
 origine: trouve
 source:

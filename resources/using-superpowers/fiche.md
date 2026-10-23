@@ -4,10 +4,16 @@ type: skill
 quand: Use when starting any conversation - establishes how to find and use skills,
   requiring skill invocation before ANY response including clarifying questions
 statut: garde
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - superpowers
 - skills
 - demarrage
+situations:
+- creer
+comment: 'Dis : « charge superpowers au démarrage de la session »'
 favori: false
 origine: trouve
 source:

@@ -8,6 +8,9 @@ domaines:
 - instagram
 - analytics
 - contenu
+situations:
+- insta
+comment: 'Dis : « audite mes derniers posts Instagram »'
 favori: false
 origine: trouve
 source:

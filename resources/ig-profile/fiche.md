@@ -8,6 +8,9 @@ domaines:
 - instagram
 - profil
 - bio
+situations:
+- insta
+comment: 'Dis : « note mon profil Instagram »'
 favori: false
 origine: trouve
 source:

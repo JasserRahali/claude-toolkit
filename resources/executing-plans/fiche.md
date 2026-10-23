@@ -4,10 +4,16 @@ type: skill
 quand: Use when executing an implementation plan in the current session as the implementer
   yourself — your human partner chose inline execution, or no subagent tool is available
 statut: garde
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - plan
 - implementation
 - execution
+situations:
+- feature
+comment: 'Dis : « exécute le plan toi-même, sans sous-agents »'
 favori: false
 origine: trouve
 source:

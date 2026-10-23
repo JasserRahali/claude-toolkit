@@ -5,10 +5,15 @@ quand: Strip the machine fingerprint out of any draft - em dashes, AI slop words
   invisible watermark characters - and score it against a five-check detection panel
   before it goes out.
 statut: garde
+fait:
+- Enlève le style « écrit par une IA ».
 domaines:
 - instagram
 - redaction
 - humanisation
+situations:
+- insta
+comment: 'Dis : « humanise ce texte »'
 favori: false
 origine: trouve
 source:

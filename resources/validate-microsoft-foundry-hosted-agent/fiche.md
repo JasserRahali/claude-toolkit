@@ -4,10 +4,16 @@ type: skill
 quand: Validate one Microsoft Foundry hosted agent against Microsoft Foundry best
   practices and open its validation report.
 statut: garde
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - azure
 - foundry
 - agent
+situations:
+- review
+comment: 'Dis : « valide cet agent Microsoft Foundry »'
 favori: false
 origine: trouve
 source:
