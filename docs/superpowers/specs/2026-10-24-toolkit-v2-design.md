@@ -70,10 +70,10 @@ Une situation sans outil reste visible, avec « 0 outil ».
 
 ## Capture
 
-Deux portes, une seule action derrière (`POST /api/capture`) :
+Deux portes, qui mènent au même écran de rangement :
 
-1. **Raccourci iOS « → Toolkit »** dans le menu Partager (Instagram, Safari, YouTube, Fichiers). Il envoie le lien
-   ou le PDF, puis ouvre le toolkit sur l'écran de rangement de cet élément.
+1. **Raccourci iOS « → Toolkit »** dans le menu Partager (Instagram, Safari, YouTube). Il ouvre
+   `toolkit.jasser.fr/ajouter?url=…` dans Safari, qui a déjà la session Cloudflare : aucun secret dans le raccourci.
 2. **L'onglet +** de la web app (ajoutée à l'écran d'accueil) : coller un lien ou du texte, ou déposer un PDF.
 
 ### L'écran de rangement (un seul écran)
@@ -113,7 +113,6 @@ Les textes de l'interface sont bilingues. Les fiches restent dans la langue où 
 
 - Une seule application web (FastAPI) sur le VPS, en Docker, derrière Cloudflare Tunnel + Access, sur
   `toolkit.jasser.fr`. **Privé** : seul l'utilisateur y accède.
-- Le raccourci iOS passe Cloudflare Access avec un *service token* (en-têtes `CF-Access-Client-Id/Secret`).
 - Les fiches restent dans le repo git. Le VPS en a un clone : à chaque rangement, il écrit la fiche, fait un commit
   et pousse (clé de déploiement). Sur le Mac, `git pull` suffit pour les avoir.
 - Pas de bot, pas de worker, pas de transcription, pas de base de données à part un petit cache si besoin.
@@ -143,7 +142,6 @@ d'extraction et les corrections utiles (truststore, client HTTP).
 
 ## Ce que l'utilisateur fait lui-même
 
-- Créer le *service token* Cloudflare Access et le mettre dans le raccourci iOS.
 - Ajouter le *Public hostname* `toolkit.jasser.fr` et la clé de déploiement du VPS au repo.
 - Installer le raccourci iOS (lien d'installation fourni par le site).
 
@@ -152,4 +150,4 @@ d'extraction et les corrections utiles (truststore, client HTTP).
 - Le front : HTML rendu par le serveur avec un peu de JS (comme la maquette) plutôt qu'un framework, tant que c'est
   rapide sur mobile.
 - Le format de `situations.yaml` et de la migration des fiches.
-- Le détail du raccourci iOS (fourni en fichier `.shortcut` ou en recette pas à pas).
+- Le détail du raccourci iOS (recette pas à pas sur une page du site).
