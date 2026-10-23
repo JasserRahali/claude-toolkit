@@ -14,6 +14,7 @@ from claude_toolkit.catalog import Catalog
 from claude_toolkit.fiche import Fiche
 from claude_toolkit.importer import importer_installes
 from claude_toolkit.search import hits_json, search
+from claude_toolkit.situations import charger_situations, situations_inconnues
 
 DOSSIERS_PAR_DEFAUT = ("~/.claude/skills", "~/.copilot/skills", "~/.copilot/installed-plugins")
 
@@ -102,7 +103,11 @@ def _cmd_show(args, cat: Catalog) -> int:
 def _cmd_check(args, cat: Catalog) -> int:
     for chemin, message in cat.erreurs:
         print(f"{chemin}: {message}")
-    if cat.erreurs:
+    situations = charger_situations(cat.root)
+    inconnues = situations_inconnues(cat.fiches, situations)
+    for fiche_id, situation_id in inconnues:
+        print(f"{fiche_id}: situation inconnue « {situation_id} »")
+    if cat.erreurs or inconnues:
         return 1
     print(f"✅ {len(cat.fiches)} fiches valides")
     return 0

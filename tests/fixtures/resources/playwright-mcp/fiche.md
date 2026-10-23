@@ -9,6 +9,7 @@ fait:
 installer:
   - claude mcp add playwright npx @playwright/mcp@latest
 domaines: [tests]
+situations: [debug]
 origine: trouve
 source:
   - type: github
