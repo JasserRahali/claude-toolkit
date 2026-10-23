@@ -7,6 +7,9 @@
   <h1><span>{{ groupe.situation.emoji }}</span> {{ groupe.situation.titre[lang] }}</h1>
   <p class="sub">{{ groupe.situation.sous[lang] }}</p>
 </header>
+{% if range_id %}
+<div class="ok-banner" role="status"><b>{{ t('range') }}</b>{% if msg %}<span>{{ msg }}</span>{% endif %}</div>
+{% endif %}
 <section class="list">
   {% if groupe.meilleur %}{{ m.carte(groupe.meilleur, lang, t, True) }}{% endif %}
   {% if groupe.autres %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('rangeBtn') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  <div class="bar"><a href="/ajouter" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
+  <h1>{{ t('rangeChoix') }}</h1>
+</header>
+<form class="ranger" method="post" action="/ranger">
+  <section class="apercu">
+    <div class="ap-nom">{{ f.nom or '—' }}</div>
+    <div class="ap-meta">{{ f.quand }}{% if f.createur %} · {{ f.createur }}{% endif %}</div>
+    {% if message %}<p class="ap-msg">{{ message }}</p>{% endif %}
+  </section>
+
+  {% if erreurs %}
+  <ul class="erreurs" role="alert">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <div class="chips">
+    {% for s in situations %}
+    <label class="chip">
+      <input type="checkbox" name="situations" value="{{ s.id }}" {{ 'checked' if s.id in f.situations else '' }}>
+      <span class="chip-e">{{ s.emoji }}</span><span class="chip-t">{{ s.titre[lang] }}</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <button class="primary big" type="submit">{{ t('rangeBtn') }}</button>
+
+  <details class="reel">
+    <summary>{{ t('plusDetails') }}</summary>
+    <label class="champ">{{ t('champNom') }}<input name="nom" value="{{ f.nom }}"></label>
+    <label class="champ">{{ t('champType') }}<input name="type" value="{{ f.type }}"></label>
+    <label class="champ">{{ t('champComment') }}<input name="comment" value="{{ f.comment }}"></label>
+    <label class="champ">{{ t('champInstaller') }}<textarea name="installer">{{ f.installer | join('\n') }}</textarea></label>
+    <label class="chk"><input type="checkbox" name="meilleur" {{ 'checked' if f.meilleur else '' }}> {{ t('champMeilleur') }}</label>
+  </details>
+
+  <details class="reel" {{ 'open' if f.lien_par_dm else '' }}>
+    <summary>{{ t('dmQ') }}</summary>
+    <label class="chk"><input type="checkbox" name="lien_par_dm" {{ 'checked' if f.lien_par_dm else '' }}> {{ t('dmLabel') }}</label>
+    <input name="mot" value="{{ f.mot }}" placeholder="{{ t('reelPh') }}">
+  </details>
+
+  <input type="hidden" name="quand" value="{{ f.quand }}">
+  <input type="hidden" name="source_type" value="{{ f.source_type or '' }}">
+  <input type="hidden" name="url" value="{{ f.url }}">
+  <input type="hidden" name="createur" value="{{ f.createur }}">
+  <input type="hidden" name="pdf_temp" value="{{ f.pdf_temp }}">
+  <input type="hidden" name="id_existant" value="{{ f.id_existant }}">
+</form>
+{% endblock %}
+{% block nav %}{{ m.nav('add', t) }}{% endblock %}

@@ -49,6 +49,38 @@ TEXTES: dict[str, dict[str, str]] = {
     "plusLien": {"fr": "+ lien", "en": "+ link"},
     "learnSub": {"fr": "Fabrique tes propres outils.", "en": "Build your own tools."},
     "bientot": {"fr": "Bientôt", "en": "Soon"},
+    "raccourciLien": {"fr": "📱 Le raccourci iPhone", "en": "📱 The iPhone shortcut"},
+    "rangeChoix": {"fr": "Choisis la situation", "en": "Pick the situation"},
+    "rangeBtn": {"fr": "Ranger", "en": "File it"},
+    "plusDetails": {"fr": "Plus de détails", "en": "More details"},
+    "champNom": {"fr": "Nom", "en": "Name"},
+    "champType": {"fr": "Type", "en": "Type"},
+    "champComment": {"fr": "Comment l'utiliser", "en": "How to use it"},
+    "champInstaller": {
+        "fr": "Installer (une commande par ligne)",
+        "en": "Install (one command per line)",
+    },
+    "champMeilleur": {
+        "fr": "⭐ Le meilleur pour cette situation",
+        "en": "⭐ Best pick for this situation",
+    },
+    "dmQ": {"fr": "📩 Le lien arrive par DM ?", "en": "📩 Link coming by DM?"},
+    "dmLabel": {"fr": "Le lien arrive par DM", "en": "The link comes by DM"},
+    "range": {"fr": "Rangé ✓", "en": "Filed ✓"},
+    "aCompleterT": {"fr": "À compléter", "en": "To complete"},
+    "aCompleterSub": {
+        "fr": "Ces reels attendent leur lien. Colle-le quand tu le reçois.",
+        "en": "These reels are waiting for their link. Paste it when you get it.",
+    },
+    "aCompleterVide": {"fr": "Rien à compléter 🎉", "en": "Nothing to complete 🎉"},
+    "colleLien": {"fr": "Colle le lien", "en": "Paste the link"},
+    "pdfGros": {"fr": "Ce PDF dépasse 20 Mo.", "en": "This PDF is over 20 MB."},
+    "raccourciT": {"fr": "Le raccourci iPhone", "en": "The iPhone shortcut"},
+    "raccourciSub": {
+        "fr": "Pour ranger depuis la feuille de partage, en 5 étapes.",
+        "en": "To file from the share sheet, in 5 steps.",
+    },
+    "apercu": {"fr": "Aperçu", "en": "Preview"},
 }
 
 # Les 4 tutos de l'écran « Apprendre » (emoji, titre, sous-titre), bilingues.
