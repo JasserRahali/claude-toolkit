@@ -98,6 +98,27 @@ def test_serve_racine_inexistante(tmp_path, capsys):
     assert main(["--root", str(tmp_path / "nope"), "serve"]) == 1
 
 
+def test_serve_options(resources_root, monkeypatch):
+    import uvicorn
+
+    monkeypatch.setenv("TOOLKIT_GIT", "1")
+    appele = {}
+
+    def fake_run(app, *, host, port):
+        appele["app"] = app
+        appele["host"] = host
+        appele["port"] = port
+
+    monkeypatch.setattr(uvicorn, "run", fake_run)
+    assert (
+        main(["--root", str(resources_root), "serve", "--host", "0.0.0.0", "--port", "8123"])
+        == 0
+    )
+    assert appele["host"] == "0.0.0.0"
+    assert appele["port"] == 8123
+    assert appele["app"].state.depot.actif is True
+
+
 def test_n_doit_etre_positif(resources_root):
     import pytest
 

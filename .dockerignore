@@ -1,0 +1,15 @@
+.git
+.idea
+.superpowers
+.pytest_cache
+**/.DS_Store
+**/__pycache__
+*.egg-info
+.venv
+data/
+docs/
+tests/
+deploy/
+skills/
+resources/
+Claude_Toolkit.iml

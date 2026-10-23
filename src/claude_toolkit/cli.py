@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from claude_toolkit.catalog import Catalog
+from claude_toolkit.depot import Depot
 from claude_toolkit.fiche import Fiche
 from claude_toolkit.importer import importer_installes
 from claude_toolkit.search import hits_json, search
@@ -130,16 +131,24 @@ def _cmd_serve(args, cat: Catalog) -> int:
 
     from claude_toolkit.web.app import create_app
 
-    uvicorn.run(create_app(cat.root), host=args.host, port=args.port)
+    data_dir = Path(os.environ.get("TOOLKIT_DATA", cat.root / "data"))
+    app = create_app(cat.root, depot=Depot.depuis_env(cat.root), data_dir=data_dir)
+    uvicorn.run(app, host=args.host, port=args.port)
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
+    # --root est accepté avant et après la sous-commande (ex. `toolkit serve --root /data/repo`),
+    # utile pour fixer une commande de conteneur sans se soucier de l'ordre des options. Le parent
+    # des sous-commandes utilise SUPPRESS pour ne pas écraser une valeur donnée avant la sous-commande.
+    sous_commande_racine = argparse.ArgumentParser(add_help=False)
+    sous_commande_racine.add_argument("--root", default=argparse.SUPPRESS)
+
     p = argparse.ArgumentParser(prog="toolkit", description="Ma boîte à outils Claude")
     p.add_argument("--root", help="racine du repo (sinon TOOLKIT_ROOT, sinon auto-détection)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("search", help="chercher une fiche")
+    s = sub.add_parser("search", help="chercher une fiche", parents=[sous_commande_racine])
     s.add_argument("requete")
     s.add_argument("--type", action="append", default=[])
     s.add_argument("--domaine", action="append", default=[])
@@ -148,18 +157,22 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("-n", type=_entier_positif, default=10)
     s.set_defaults(fn=_cmd_search)
 
-    sh = sub.add_parser("show", help="afficher une fiche")
+    sh = sub.add_parser("show", help="afficher une fiche", parents=[sous_commande_racine])
     sh.add_argument("id")
     sh.add_argument("--json", action="store_true")
     sh.set_defaults(fn=_cmd_show)
 
-    sub.add_parser("check", help="valider toutes les fiches").set_defaults(fn=_cmd_check)
+    sub.add_parser("check", help="valider toutes les fiches", parents=[sous_commande_racine]).set_defaults(
+        fn=_cmd_check
+    )
 
-    im = sub.add_parser("import-installed", help="créer des fiches pour les skills déjà installés")
+    im = sub.add_parser(
+        "import-installed", help="créer des fiches pour les skills déjà installés", parents=[sous_commande_racine]
+    )
     im.add_argument("--dir", action="append")
     im.set_defaults(fn=_cmd_import)
 
-    sv = sub.add_parser("serve", help="lancer le site local")
+    sv = sub.add_parser("serve", help="lancer le site local", parents=[sous_commande_racine])
     sv.add_argument("--port", type=int, default=8080)
     sv.add_argument("--host", default="127.0.0.1")
     sv.set_defaults(fn=_cmd_serve)

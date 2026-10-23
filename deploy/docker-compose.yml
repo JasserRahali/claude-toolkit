@@ -1,0 +1,29 @@
+# À lancer depuis /srv/toolkit sur le VPS (voir deploy/README.md).
+services:
+  toolkit:
+    image: ghcr.io/jasserrahali/claude-toolkit:${TAG:-latest}
+    container_name: toolkit
+    restart: unless-stopped
+    environment:
+      TOOLKIT_GIT: "1"
+      TOOLKIT_DATA: /data/state
+      TZ: Europe/Paris
+      GIT_AUTHOR_NAME: Toolkit
+      GIT_AUTHOR_EMAIL: rahali.jasser@gmail.com
+      GIT_COMMITTER_NAME: Toolkit
+      GIT_COMMITTER_EMAIL: rahali.jasser@gmail.com
+    volumes:
+      - ./repo:/data/repo
+      - ./data:/data/state
+      - ./ssh:/home/app/.ssh:ro
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    networks:
+      - radar_default
+
+networks:
+  # Réseau externe de /srv/radar : le cloudflared qui y tourne déjà atteint ce service via "toolkit:8000".
+  radar_default:
+    external: true
