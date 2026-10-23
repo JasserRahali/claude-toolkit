@@ -6,7 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "claude-toolkit"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "jinja2", "uvicorn", "pyyaml", "markdown-it-py", "rapidfuzz"]
+dependencies = ["fastapi", "jinja2", "uvicorn", "pyyaml", "markdown-it-py", "rapidfuzz",
+  "httpx", "trafilatura", "yt-dlp", "pypdf", "python-multipart", "truststore"]
 
 [project.optional-dependencies]
 dev = ["pytest", "httpx", "httpx2"]
