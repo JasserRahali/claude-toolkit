@@ -78,3 +78,35 @@ def test_catalogue_reel():
     top = [h.fiche.id for h in search(cat.fiches, "relire une PR")[:3]]
     assert {"requesting-code-review", "receiving-code-review"} & set(top)
     assert search(cat.fiches, "caption insta")[0].fiche.id == "ig-caption"
+
+
+def _fx(id, nom=None, quand="usage", domaines=(), corps="", fait=()):
+    from datetime import date
+
+    from claude_toolkit.fiche import Fiche
+
+    return Fiche(id=id, nom=nom or id, type="skill", quand=quand, statut="garde", domaines=list(domaines),
+                 fait=list(fait), corps=corps, ajoute_le=date(2026, 1, 1))
+
+
+def test_prefixe_dans_le_corps_seul_ne_pollue_pas():
+    fiches = [_fx("ig", domaines=["instagram"]), _fx("autre", corps="How to install the thing")]
+    assert [h.fiche.id for h in search(fiches, "insta")] == ["ig"]
+
+
+def test_nom_avant_usage():
+    fiches = [_fx("a-quand", nom="Outil", quand="écrire une caption"), _fx("z-nom", nom="Caption maker")]
+    assert [h.fiche.id for h in search(fiches, "caption")][0] == "z-nom"
+
+
+def test_mot_exact_avant_prefixe():
+    fiches = [_fx("a", domaines=["reels"]), _fx("b", domaines=["reel"])]
+    assert search(fiches, "reel")[0].fiche.id == "b"
+
+
+def test_surligner():
+    from claude_toolkit.search import surligner
+
+    assert str(surligner("Instagram reels", "insta")) == "<mark>Insta</mark>gram reels"
+    assert str(surligner("<b>Créer</b> un skill", "creer")) == "&lt;b&gt;<mark>Créer</mark>&lt;/b&gt; un skill"
+    assert str(surligner("rien", "")) == "rien"

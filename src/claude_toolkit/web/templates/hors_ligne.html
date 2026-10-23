@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('horsLigneT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">{{ m.topbar(lang, theme, t, '/') }}</header>
+<div class="narrow">
+  <div class="vide">
+    <span class="vide-ico">{{ m.ico('wifioff') }}</span>
+    <h1 class="h1-sm">{{ t('horsLigneT') }}</h1>
+    <p>{{ t('horsLigneSub') }}</p>
+    <a class="btn primary" href="/" data-recharger>{{ m.ico('refresh') }}{{ t('reessayer') }}</a>
+  </div>
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('', t) }}{% endblock %}

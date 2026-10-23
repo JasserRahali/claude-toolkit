@@ -71,6 +71,21 @@ def ajouter_situation(
     return fichier
 
 
+def reordonner_situations(root: Path, ids: list[str]) -> Path:
+    """Réécrit situations.yaml dans l'ordre donné (qui doit reprendre toutes les situations)."""
+    fichier = root / "situations.yaml"
+    data = yaml.safe_load(fichier.read_text(encoding="utf-8")) if fichier.is_file() else []
+    if not isinstance(data, list):
+        raise FicheError("situations.yaml doit contenir une liste.")
+    par_id = {str(d.get("id", "")): d for d in data if isinstance(d, dict)}
+    if len(ids) != len(set(ids)) or set(ids) != set(par_id) or len(par_id) != len(data):
+        raise FicheError("Le nouvel ordre doit reprendre chaque section une seule fois.")
+    fichier.write_text(
+        yaml.safe_dump([par_id[i] for i in ids], allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
+    return fichier
+
+
 @dataclass
 class Groupe:
     situation: Situation

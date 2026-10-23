@@ -1,29 +1,153 @@
-{% macro switches(lang, theme) %}
+{% set ICONES = {
+  'skill': '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.9L12 17l-1.8-5.4L5 9.7l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  'agent': '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M2 13v2M22 13v2"/>',
+  'plugin': '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+  'mcp': '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  'hook': '<path d="M13 2L4 14h8l-1 8 9-12h-8z"/>',
+  'commande': '<path d="M5 17l5-5-5-5M12 19h7"/>',
+  'prompt': '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  'tuto': '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+  'article': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>',
+  'outil': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  'chevron': '<path d="M9 6l6 6-6 6"/>',
+  'back': '<path d="M15 6l-6 6 6 6"/>',
+  'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  'trash': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  'copy': '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  'more': '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  'star': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  'search': '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  'home': '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  'plus': '<path d="M12 5v14M5 12h14"/>',
+  'learn': '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  'moon': '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  'link': '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  'file': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/>',
+  'clip': '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
+  'clipboard': '<rect x="7" y="4" width="10" height="4" rx="1"/><path d="M7 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1"/>',
+  'phone': '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  'video': '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/>',
+  'play': '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+  'github': '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+  'edit': '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  'note': '<path d="M5 4h14v12l-4 4H5zM15 20v-4h4M9 9h6M9 13h4"/>',
+  'chat': '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  'inbox': '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1 3h6l1-3h5"/>',
+  'folder': '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
+  'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  'alert': '<path d="M12 3l9.5 17h-19zM12 10v4M12 17h.01"/>',
+  'chevdown': '<path d="M6 9l6 6 6-6"/>',
+  'chevup': '<path d="M6 15l6-6 6 6"/>',
+  'info': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
+  'grip': '<circle cx="9" cy="6" r="1.1"/><circle cx="15" cy="6" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="18" r="1.1"/><circle cx="15" cy="18" r="1.1"/>',
+  'share': '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  'download': '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  'upload': '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  'x': '<path d="M6 6l12 12M18 6L6 18"/>',
+  'undo': '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  'select': '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M15 17.5l2 2 3.5-4"/>',
+  'move': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13 10l3 3-3 3"/>',
+  'command': '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
+  'refresh': '<path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/>',
+  'wifioff': '<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.2-1.7M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 10.7 5M12 20h.01"/>',
+  'sparkle': '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  'book': '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V4.5M8 7h8M8 11h6"/>',
+  'eye': '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+} %}
+{% set TEINTES = {
+  'skill': 'violet', 'prompt': 'violet',
+  'agent': 'coral', 'plugin': 'coral',
+  'mcp': 'teal', 'hook': 'teal', 'commande': 'teal',
+  'tuto': 'amber', 'article': 'amber',
+} %}
+{% set ICONES_SRC = {'reel': 'video', 'github': 'github', 'youtube': 'play', 'pdf': 'file', 'article': 'article'} %}
+
+{% macro ico(nom, cls='ic') %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ ICONES.get(nom, ICONES['outil'])|safe }}</svg>{% endmacro %}
+
+{% macro teinte_type(type) %}{{ TEINTES.get(type, 'slate') }}{% endmacro %}
+
+{% macro icone_source(type) %}{{ ico(ICONES_SRC.get(type, 'link')) }}{% endmacro %}
+
+{% macro switches(lang, theme, t) %}
 <div class="switches">
-  <a class="sw" href="?lang={{ 'en' if lang == 'fr' else 'fr' }}" aria-label="Language"><span class="{{ 'on' if lang == 'fr' else '' }}">FR</span><span class="{{ 'on' if lang == 'en' else '' }}">EN</span></a>
-  <button class="sw icon" type="button" data-bascule="theme" aria-label="Theme">{{ '☀️' if theme == 'dark' else '🌙' }}</button>
+  <a class="sw" href="?lang={{ 'en' if lang == 'fr' else 'fr' }}" aria-label="{{ t('langue') if t else 'Language' }} : {{ 'English' if lang == 'fr' else 'Français' }}" hreflang="{{ 'en' if lang == 'fr' else 'fr' }}"><span class="{{ 'on' if lang == 'fr' else '' }}">FR</span><span class="{{ 'on' if lang == 'en' else '' }}">EN</span></a>
+  <button class="sw icon" type="button" data-bascule="theme" aria-label="{{ t('theme') if t else 'Theme' }}">{{ ico('sun', 'ic only-dark') }}{{ ico('moon', 'ic only-light') }}</button>
+  <a class="sw icon sw-aide" href="/aide" data-aide aria-label="{{ t('aideBtn') if t else 'Help' }}" aria-haspopup="dialog">{{ ico('info') }}</a>
+</div>
+{% endmacro %}
+
+{% macro topbar(lang, theme, t, back=None) %}
+<div class="bar">
+  {% if back %}<a href="{{ back }}" class="back" data-back>{{ ico('back') }}<span>{{ t('back')|replace('‹ ', '') }}</span></a>{% else %}<span class="brand-mini" aria-hidden="true">{{ ico('home') }}Toolkit</span>{% endif %}
+  {{ switches(lang, theme, t) }}
 </div>
 {% endmacro %}
 
 {% macro nav(actif, t) %}
-<nav class="nav">
-  <a href="/" class="nav-it {{ 'on' if actif == 'home' else '' }}"><span class="ico">🧰</span><span>{{ t('box') }}</span></a>
-  <a href="/ajouter" class="nav-add {{ 'on' if actif == 'add' else '' }}">＋</a>
-  <a href="/apprendre" class="nav-it {{ 'on' if actif == 'learn' else '' }}"><span class="ico">🎓</span><span>{{ t('learn') }}</span></a>
+<nav class="nav" aria-label="Navigation">
+  <a href="/" class="nav-brand" aria-label="Toolkit">
+    <span class="nav-logo">{{ ico('home') }}</span><span>Toolkit</span>
+  </a>
+  <a href="/" class="nav-it {{ 'on' if actif == 'home' else '' }}" {{ 'aria-current="page"'|safe if actif == 'home' else '' }}>{{ ico('home') }}<span>{{ t('box') }}</span></a>
+  <a href="/chercher" class="nav-it desk {{ 'on' if actif == 'search' else '' }}" {{ 'aria-current="page"'|safe if actif == 'search' else '' }}>{{ ico('search') }}<span>{{ t('chercherT') }}</span></a>
+  <a href="/ajouter" class="nav-add {{ 'on' if actif == 'add' else '' }}" aria-label="{{ t('addT') }}" {{ 'aria-current="page"'|safe if actif == 'add' else '' }}>{{ ico('plus') }}<span class="nav-add-lab">{{ t('addT') }}</span></a>
+  <a href="/apprendre" class="nav-it {{ 'on' if actif == 'learn' else '' }}" {{ 'aria-current="page"'|safe if actif == 'learn' else '' }}>{{ ico('learn') }}<span>{{ t('learn') }}</span></a>
+  <div class="nav-plus" role="group" aria-label="{{ t('plusT') }}">
+    <a href="/veille" class="nav-sub {{ 'on' if actif == 'veille' else '' }}" {{ 'aria-current="page"'|safe if actif == 'veille' else '' }}>{{ ico('github') }}<span>{{ t('veilleT') }}</span></a>
+    <a href="/importer" class="nav-sub {{ 'on' if actif == 'import' else '' }}" {{ 'aria-current="page"'|safe if actif == 'import' else '' }}>{{ ico('download') }}<span>{{ t('importerT') }}</span></a>
+    <a href="/situations/ordre" class="nav-sub {{ 'on' if actif == 'ordre' else '' }}" {{ 'aria-current="page"'|safe if actif == 'ordre' else '' }}>{{ ico('grip') }}<span>{{ t('ordreT') }}</span></a>
+    <a href="/aide" class="nav-sub" data-aide aria-haspopup="dialog">{{ ico('info') }}<span>{{ t('aideT') }}</span></a>
+    <button class="nav-k" type="button" data-palette>{{ ico('search') }}<span>{{ t('paletteOuvrir')|replace(' (⌘K)', '') }}</span><kbd>⌘K</kbd></button>
+  </div>
 </nav>
 {% endmacro %}
 
-{% macro carte(o, lang, t, best=False) %}
-<article class="outil outil-link {{ 'best' if best else '' }}" data-card-href="/r/{{ o.id }}" role="link" tabindex="0" aria-label="{{ t('open') }} {{ o.nom }}">
-  {% if best %}<div class="best-lab">{{ t('best') }}</div>{% endif %}
-  <div class="o-head"><a class="o-nom" href="/r/{{ o.id }}">{{ o.nom }}</a><span class="badge b-{{ o.type }}">{{ o.type }}</span></div>
-  <p class="o-why">{{ o.fait[0] if o.fait else o.quand }}</p>
-  {% if o.comment %}<div class="o-use"><span class="o-use-lab">{{ t('how') }}</span>{{ o.comment }}</div>{% endif %}
-  <form class="delete-form" method="post" action="/r/{{ o.id }}/supprimer">
-    <button class="delete-action" type="submit" aria-label="{{ t('delete') }} {{ o.nom }}" title="{{ t('delete') }}">🗑</button>
+{% macro carte(o, lang, t, best=False, q='', selection=False) %}
+<article class="carte tc-{{ TEINTES.get(o.type, 'slate') }} {{ 'best' if best else '' }}" data-card-href="/r/{{ o.id }}" data-id="{{ o.id }}">
+  <form class="carte-del" method="post" action="/r/{{ o.id }}/supprimer">
+    <button class="delete-action" type="submit" aria-label="{{ t('delete') }} {{ o.nom }}">{{ ico('trash') }}<span>{{ t('delete') }}</span></button>
   </form>
-  {% for cmd in o.installer %}
-  <button class="copy" type="button" data-copier="{{ cmd }}" data-ok="{{ t('copied') }}"><code>{{ cmd }}</code><b>{{ t('copy') }}</b></button>
-  {% endfor %}
+  <div class="carte-face">
+    {% if best %}<div class="best-lab">{{ ico('star', 'ic star') }}{{ t('bestPick') }}</div>{% endif %}
+    <div class="c-head">
+      {% if selection %}<label class="c-sel"><input type="checkbox" name="ids" value="{{ o.id }}" form="form-deplacer" aria-label="{{ t('selectionner') }} {{ o.nom }}"><span class="c-sel-box">{{ ico('check') }}</span></label>{% endif %}
+      <span class="c-tile">{{ ico(o.type) }}</span>
+      <div class="c-id">
+        <a class="c-nom" href="/r/{{ o.id }}" aria-label="{{ t('open') }} {{ o.nom }}">{{ o.nom|surligne(q) if q else o.nom }}</a>
+        <span class="c-type">{{ o.type }}</span>
+      </div>
+      {{ etoile(o, t) }}
+      <button class="c-more" type="button" aria-expanded="false" aria-label="{{ t('moreActions') }} {{ o.nom }}">{{ ico('more') }}</button>
+      <span class="c-chev">{{ ico('chevron') }}</span>
+    </div>
+    {% set why = o.fait[0] if o.fait else o.quand %}
+    <p class="c-why">{{ why|surligne(q) if q else why }}</p>
+    {% if o.comment %}<div class="c-use"><span class="c-use-lab">{{ t('how') }}</span>{{ o.comment }}</div>{% endif %}
+    {% for cmd in o.installer %}{{ copie(cmd, t) }}{% endfor %}
+    {% if o.installer|length > 1 %}{{ tout_copier(o.installer, t) }}{% endif %}
+  </div>
 </article>
+{% endmacro %}
+
+{% macro etoile(o, t, cls='c-fav') %}
+<form class="fav-f" method="post" action="/r/{{ o.id }}/favori" data-fav>
+  <button class="{{ cls }}" type="submit" aria-pressed="{{ 'true' if o.favori else 'false' }}" aria-label="{{ t('favoriOn') if o.favori else t('favoriOff') }} : {{ o.nom }}" data-on="{{ t('favoriOn') }} : {{ o.nom }}" data-off="{{ t('favoriOff') }} : {{ o.nom }}">{{ ico('star') }}</button>
+</form>
+{% endmacro %}
+
+{% macro tout_copier(cmds, t) %}
+<button class="copy-all" type="button" data-copier="{{ cmds|join('\n') }}" data-ok="{{ t('copied') }}">{{ ico('copy') }}<span>{{ t('toutCopier') }}</span><small>{{ cmds|length }} {{ t('commandes') }}</small></button>
+{% endmacro %}
+
+{% macro mini(o, lang, t) %}
+<a class="mini tc-{{ TEINTES.get(o.type, 'slate') }}" href="/r/{{ o.id }}">
+  <span class="c-tile">{{ ico(o.type) }}</span>
+  <span class="mini-txt"><b>{{ o.nom }}</b><small>{{ o.fait[0] if o.fait else o.quand }}</small></span>
+</a>
+{% endmacro %}
+
+{% macro copie(cmd, t) %}
+<button class="copy" type="button" data-copier="{{ cmd }}" data-ok="{{ t('copied') }}"><code>{{ cmd }}</code><span class="copy-act">{{ ico('copy') }}<b>{{ t('copy') }}</b></span></button>
 {% endmacro %}

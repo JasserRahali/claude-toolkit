@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('guideBtn') }} · {{ f.nom }} · Toolkit{% endblock %}
+{% block contenu %}
+{% set tc = m.teinte_type(f.type) %}
+<header class="top small tc-{{ tc }}">
+  {{ m.topbar(lang, theme, t, '/apprendre') }}
+  <div class="hero-row">
+    <span class="hero-blob">{{ m.ico(f.type) }}</span>
+    <div class="hero-txt">
+      <span class="c-type">{{ t('guideBtn') }} · {{ f.type }}</span>
+      <h1>{{ f.nom }}</h1>
+    </div>
+  </div>
+  {% if situations_f %}<div class="tags">{% for s in situations_f %}<a class="tag" href="/s/{{ s.id }}">{{ s.emoji }} {{ s.titre[lang] }}</a>{% endfor %}</div>{% endif %}
+</header>
+<div class="narrow">
+  <ol class="pas tc-{{ tc }}">
+    <li class="pas-it">
+      <span class="pas-n" aria-hidden="true">1</span>
+      <div class="pas-body">
+        <h2>{{ t('etapeInstaller') }}</h2>
+        {% if f.installer %}
+        {% for cmd in f.installer %}{{ m.copie(cmd, t) }}{% endfor %}
+        {% if f.installer|length > 1 %}{{ m.tout_copier(f.installer, t) }}{% endif %}
+        {% else %}
+        <p>{{ t('etapeInstallerSans') }}</p>
+        {% endif %}
+        {% for s in liens %}<a class="pill" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ m.icone_source(s.type) }}<span>{{ t('voirSource') }}</span></a>{% endfor %}
+      </div>
+    </li>
+    {% if f.quand %}
+    <li class="pas-it">
+      <span class="pas-n" aria-hidden="true">2</span>
+      <div class="pas-body"><h2>{{ t('etapeQuand') }}</h2><p>{{ f.quand }}</p></div>
+    </li>
+    {% endif %}
+    {% if f.comment %}
+    <li class="pas-it">
+      <span class="pas-n" aria-hidden="true">{{ 3 if f.quand else 2 }}</span>
+      <div class="pas-body"><h2>{{ t('etapeDire') }}</h2><div class="c-use big">{{ f.comment }}</div></div>
+    </li>
+    {% endif %}
+    {% if f.fait %}
+    <li class="pas-it">
+      <span class="pas-n" aria-hidden="true">{{ m.ico('check') }}</span>
+      <div class="pas-body"><h2>{{ t('etapeObtenir') }}</h2>
+      <ul class="checks">{% for p in f.fait %}<li>{{ m.ico('check') }}<span>{{ p }}</span></li>{% endfor %}</ul></div>
+    </li>
+    {% endif %}
+  </ol>
+  {% if corps_html %}
+  <details class="acc panel-acc">
+    <summary>{{ m.ico('book') }}<span>{{ t('etapePlus') }}</span>{{ m.ico('chevdown', 'ic acc-chev') }}</summary>
+    <div class="acc-body corps">{{ corps_html|safe }}</div>
+  </details>
+  {% endif %}
+  <a class="btn ghost wide" href="/r/{{ f.id }}">{{ m.ico('arrow') }}{{ t('voirFiche') }}</a>
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('learn', t) }}{% endblock %}

@@ -2,22 +2,25 @@
 {% import "_macros.html" as m %}
 {% block titre %}{{ t('raccourciT') }} · Toolkit{% endblock %}
 {% block contenu %}
-<header class="top small">
-  <div class="bar"><a href="/ajouter" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
-  <h1>{{ t('raccourciT') }}</h1>
-  <p class="sub">{{ t('raccourciSub') }}</p>
+<header class="top small tc-sky">
+  {{ m.topbar(lang, theme, t, '/ajouter') }}
+  <div class="hero-row">
+    <span class="hero-blob">{{ m.ico('phone') }}</span>
+    <div class="hero-txt"><h1>{{ t('raccourciT') }}</h1><p class="sub">{{ t('raccourciSub') }}</p></div>
+  </div>
 </header>
-<section class="list">
+<div class="narrow">
   <ol class="etapes">
     <li>{{ 'Ouvre l’app Raccourcis, puis touche +.' if lang == 'fr' else 'Open the Shortcuts app, then tap +.' }}</li>
     <li>{{ 'Ajoute « Recevoir URL et texte depuis Partager ».' if lang == 'fr' else 'Add “Receive URLs and text from Share Sheet”.' }}</li>
     <li>{{ 'Ajoute « Encoder l’URL » sur l’entrée du raccourci.' if lang == 'fr' else 'Add “URL Encode” on the shortcut input.' }}</li>
     <li>
       {{ 'Ajoute « Ouvrir l’URL » avec :' if lang == 'fr' else 'Add “Open URL” with:' }}
-      <code class="url">https://toolkit.jasser.fr/ajouter?texte=&lt;entrée encodée&gt;</code>
+      {{ m.copie('https://toolkit.jasser.fr/ajouter?texte=', t) }}
+      <small class="muted">{{ '… suivi de l’entrée encodée.' if lang == 'fr' else '… followed by the encoded input.' }}</small>
     </li>
     <li>{{ 'Nomme-le « → Toolkit » et active « Afficher dans la feuille de partage ».' if lang == 'fr' else 'Name it “→ Toolkit” and enable “Show in Share Sheet”.' }}</li>
   </ol>
-</section>
+</div>
 {% endblock %}
 {% block nav %}{{ m.nav('add', t) }}{% endblock %}

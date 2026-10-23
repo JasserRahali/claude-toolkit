@@ -152,7 +152,7 @@ def test_carte_entièrement_cliquable(resources_root):
 def test_supprimer_fiche(resources_root):
     r = client(resources_root).post("/r/pr-reviewer/supprimer", follow_redirects=False)
     assert r.status_code == 303
-    assert r.headers["location"] == "/"
+    assert r.headers["location"].startswith("/?annule=")
     assert not (resources_root / "resources" / "pr-reviewer").exists()
 
 
@@ -212,8 +212,8 @@ def test_manifest_et_statiques(resources_root):
     assert c.get("/static/manifest.webmanifest").json()["name"] == "Toolkit"
     assert c.get("/static/toolkit.css").status_code == 200
     html = c.get("/").text
-    assert "/static/toolkit.css?v=3" in html
-    assert "/static/toolkit.js?v=3" in html
+    assert "/static/toolkit.css?v=7" in html
+    assert "/static/toolkit.js?v=7" in html
 
 
 def test_fichiers_entetes_et_inline(resources_root):

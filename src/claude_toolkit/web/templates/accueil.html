@@ -1,32 +1,64 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block contenu %}
-<header class="top">
-  <div class="bar"><div class="hello">{{ t('hello') }}</div>{{ m.switches(lang, theme) }}</div>
+<header class="top hero">
+  <div class="bar"><div class="hello">{{ t('hello') }}</div>{{ m.switches(lang, theme, t) }}</div>
   <h1>{{ t('q') }}</h1>
-  <form class="search" method="get" action="/chercher"><span>🔎</span><input name="q" placeholder="{{ t('search') }}"></form>
+  <form class="search" method="get" action="/chercher" role="search">
+    {{ m.ico('search') }}
+    <input type="search" name="q" placeholder="{{ t('search') }}" aria-label="{{ t('chercherT') }}" enterkeyhint="search" autocomplete="off">
+    <kbd class="kbd">/</kbd>
+  </form>
 </header>
 {% if nb_a_completer %}
 <a class="banner" href="/a-completer">
-  <b>{{ nb_a_completer }} reel{{ 's' if nb_a_completer > 1 else '' }} {{ t('banner') }}</b>
-  <span>{{ t('bannerSub') }}</span>
+  <span class="banner-ico">{{ m.ico('clock') }}</span>
+  <span class="banner-txt"><b>{{ nb_a_completer }} reel{{ 's' if nb_a_completer > 1 else '' }} {{ t('banner') }}</b><span>{{ t('bannerSub') }}</span></span>
+  {{ m.ico('chevron', 'ic chev') }}
 </a>
 {% endif %}
-<section class="grid">
+{% if veille and veille.nb_nouveaux %}
+<a class="banner banner-veille" href="/veille">
+  <span class="banner-ico">{{ m.ico('github') }}</span>
+  <span class="banner-txt"><b>{{ veille.nb_nouveaux }} {{ t('veilleBanner') }}</b><span>{{ t('veilleBannerSub') }}</span></span>
+  {{ m.ico('chevron', 'ic chev') }}
+</a>
+{% endif %}
+
+<section class="rail-sec" data-recents hidden aria-labelledby="rec-titre">
+  <h2 class="h2" id="rec-titre">{{ m.ico('clock') }}{{ t('recents') }}</h2>
+  <div class="rail" data-recents-rail></div>
+</section>
+
+{% if favoris %}
+<section class="rail-sec" aria-labelledby="fav-titre">
+  <h2 class="h2" id="fav-titre">{{ m.ico('star', 'ic star') }}{{ t('favorisT') }} <span class="h2-nb">{{ favoris|length }}</span></h2>
+  <div class="rail">{% for o in favoris %}{{ m.mini(o, lang, t) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="grid" aria-label="Situations">
   {% for g in groupes %}
-  <a class="tuile" href="/s/{{ g.situation.id }}">
-    <span class="t-emoji">{{ g.situation.emoji }}</span>
+  <a class="tuile tc-{{ g.situation.id|teinte }}" href="/s/{{ g.situation.id }}">
+    <span class="t-blob" aria-hidden="true">{{ g.situation.emoji }}</span>
     <span class="t-titre">{{ g.situation.titre[lang] }}</span>
     <span class="t-sous">{{ g.situation.sous[lang] }}</span>
-    <span class="t-nb">{{ g.nb }} {{ t('outil') if g.nb == 1 else t('outils') }}</span>
+    <span class="t-foot"><span class="t-nb">{{ g.nb }} {{ t('outil') if g.nb == 1 else t('outils') }}</span>{{ m.ico('arrow', 'ic t-arrow') }}</span>
   </a>
   {% endfor %}
   <a class="tuile tuile-add" href="/situations/nouveau">
-    <span class="t-emoji">＋</span>
+    <span class="t-blob" aria-hidden="true">{{ m.ico('plus') }}</span>
     <span class="t-titre">{{ t('addSection') }}</span>
     <span class="t-sous">{{ t('addSectionSub') }}</span>
   </a>
 </section>
+
+<nav class="plus-liens" aria-label="{{ t('plusT') }}">
+  <a href="/veille">{{ m.ico('github') }}<span>{{ t('veilleT') }}</span></a>
+  <a href="/importer">{{ m.ico('download') }}<span>{{ t('importerT') }}</span></a>
+  <a href="/situations/ordre">{{ m.ico('grip') }}<span>{{ t('ordreT') }}</span></a>
+  <a href="/aide" data-aide aria-haspopup="dialog">{{ m.ico('info') }}<span>{{ t('aideT') }}</span></a>
+</nav>
 <p class="foot">{{ nb_outils }} {{ t('foot') }}</p>
 {% endblock %}
 {% block nav %}{{ m.nav('home', t) }}{% endblock %}

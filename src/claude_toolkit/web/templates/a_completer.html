@@ -3,20 +3,25 @@
 {% block titre %}{{ t('aCompleterT') }} · Toolkit{% endblock %}
 {% block contenu %}
 <header class="top small">
-  <div class="bar"><a href="/" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
+  {{ m.topbar(lang, theme, t, '/') }}
   <h1>{{ t('aCompleterT') }}</h1>
   <p class="sub">{{ t('aCompleterSub') }}</p>
 </header>
-<section class="list">
-  {% if not fiches %}<p class="tip">{{ t('aCompleterVide') }}</p>{% endif %}
+<section class="list cards">
+  {% if not fiches %}
+  <div class="vide"><span class="vide-ico">{{ m.ico('check') }}</span><p>{{ t('aCompleterVide') }}</p></div>
+  {% endif %}
   {% for f in fiches %}
-  <article class="outil">
-    <div class="o-head"><span class="o-nom">{{ f.nom }}</span><span class="badge b-{{ f.type }}">{{ f.type }}</span></div>
-    {% if f.mot %}<p class="o-why">💬 <b>{{ f.mot }}</b></p>{% endif %}
-    {% if f.source and f.source[0].createur %}<p class="o-use">{{ 'Vu chez' if lang == 'fr' else 'Seen from' }} {{ f.source[0].createur }}</p>{% endif %}
+  <article class="panel attente tc-amber">
+    <div class="c-head">
+      <span class="c-tile">{{ m.ico('video') }}</span>
+      <div class="c-id"><span class="c-nom">{{ f.nom }}</span><span class="c-type">{{ f.type }}</span></div>
+    </div>
+    {% if f.mot %}<p class="mot">{{ m.ico('chat') }}<b>{{ f.mot }}</b></p>{% endif %}
+    {% if f.source and f.source[0].createur %}<p class="muted">{{ 'Vu chez' if lang == 'fr' else 'Seen from' }} {{ f.source[0].createur }}</p>{% endif %}
     <form class="completer" method="get" action="/r/{{ f.id }}/completer">
-      <input name="url" placeholder="{{ t('colleLien') }}" inputmode="url">
-      <button class="r-btn" type="submit">{{ t('plusLien') }}</button>
+      <input name="url" placeholder="{{ t('colleLien') }}" aria-label="{{ t('colleLien') }} · {{ f.nom }}" inputmode="url" autocomplete="off" required>
+      <button class="btn primary" type="submit">{{ m.ico('link') }}<span>{{ t('plusLien')|replace('+ ', '') }}</span></button>
     </form>
   </article>
   {% endfor %}

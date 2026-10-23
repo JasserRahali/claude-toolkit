@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('aideT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  {{ m.topbar(lang, theme, t, '/') }}
+</header>
+<div class="narrow page-aide">
+  {% include "_aide.html" %}
+  <a class="btn primary big" href="/">{{ m.ico('arrow') }}<span>{{ t('aideOk') }}</span></a>
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('', t) }}{% endblock %}

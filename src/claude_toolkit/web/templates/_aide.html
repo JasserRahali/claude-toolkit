@@ -1,0 +1,56 @@
+{% import "_macros.html" as ma %}
+{% set fr = lang == 'fr' %}
+<div class="aide">
+  <div class="aide-hero">
+    <span class="aide-logo" aria-hidden="true">{{ ma.ico('sparkle') }}</span>
+    <h2 id="aide-titre">{{ 'Bienvenue dans Toolkit' if fr else 'Welcome to Toolkit' }}</h2>
+    <p>{{ 'Ta boîte à outils Claude, rangée par situation. L’essentiel en 30 secondes :' if fr else 'Your Claude toolbox, sorted by situation. The gist in 30 seconds:' }}</p>
+  </div>
+
+  <ol class="aide-etapes">
+    <li class="tc-violet">
+      <span class="ae-ico">{{ ma.ico('home') }}</span>
+      <div><b>{{ 'Choisis une situation' if fr else 'Pick a situation' }}</b>
+      <p>{{ '« Tu veux faire quoi ? » Touche une tuile : les outils qui aident y sont, le meilleur en premier.' if fr else '“What do you want to do?” Tap a tile: the tools that help are there, best pick first.' }}</p></div>
+    </li>
+    <li class="tc-coral">
+      <span class="ae-ico">{{ ma.ico('copy') }}</span>
+      <div><b>{{ 'Copie, puis dis-le à Claude' if fr else 'Copy, then tell Claude' }}</b>
+      <p>{{ 'Touche une commande pour la copier, puis utilise la phrase « Comment ». Chaque outil a son guide dans Apprendre.' if fr else 'Tap a command to copy it, then use the “How” sentence. Every tool has its guide in Learn.' }}</p></div>
+    </li>
+    <li class="tc-teal">
+      <span class="ae-ico">{{ ma.ico('plus') }}</span>
+      <div><b>{{ 'Ajoute en un geste' if fr else 'Add in one move' }}</b>
+      <p>{{ 'Colle un lien, un texte ou un PDF dans + : je devine le nom et la situation. Sur iPhone, partage directement vers Toolkit.' if fr else 'Paste a link, some text or a PDF into +: I guess the name and the situation. On iPhone, share straight to Toolkit.' }}</p></div>
+    </li>
+    <li class="tc-amber">
+      <span class="ae-ico">{{ ma.ico('star') }}</span>
+      <div><b>{{ 'Garde l’essentiel sous la main' if fr else 'Keep the essentials close' }}</b>
+      <p>{{ 'Étoile tes favoris, retrouve tes récents sur l’accueil, cherche n’importe quoi.' if fr else 'Star your favourites, find your recent ones on the home screen, search anything.' }}</p></div>
+    </li>
+  </ol>
+
+  <h3 class="aide-h">{{ 'Gestes utiles' if fr else 'Handy gestures' }}</h3>
+  <ul class="aide-astuces">
+    <li><span class="kbd-g">{{ ma.ico('back') }}</span><span>{{ 'Glisse une carte vers la gauche pour la supprimer. Tu as quelques secondes pour annuler.' if fr else 'Swipe a card left to delete it. You get a few seconds to undo.' }}</span></li>
+    <li><span class="kbd-g">{{ ma.ico('select') }}</span><span>{{ '« Sélectionner » dans une situation pour déplacer plusieurs outils d’un coup.' if fr else '“Select” in a situation to move several tools at once.' }}</span></li>
+    <li><span class="kbd-g">{{ ma.ico('share') }}</span><span>{{ '« Partager » envoie le kit d’une situation à un ami ; il l’importe en deux touches.' if fr else '“Share” sends a situation’s kit to a friend; they import it in two taps.' }}</span></li>
+    <li><span class="kbd-g">{{ ma.ico('phone') }}</span><span>{{ 'Installe l’app : dans Safari, Partager → « Sur l’écran d’accueil ».' if fr else 'Install the app: in Safari, Share → “Add to Home Screen”.' }}</span></li>
+  </ul>
+
+  <h3 class="aide-h desk-only">{{ 'Au clavier' if fr else 'Keyboard' }}</h3>
+  <ul class="aide-touches desk-only">
+    <li><kbd>/</kbd><span>{{ 'Chercher' if fr else 'Search' }}</span></li>
+    <li><kbd>⌘K</kbd><span>{{ 'Aller n’importe où' if fr else 'Go anywhere' }}</span></li>
+    <li><kbd>?</kbd><span>{{ 'Cette aide' if fr else 'This help' }}</span></li>
+    <li><kbd>esc</kbd><span>{{ 'Fermer' if fr else 'Close' }}</span></li>
+  </ul>
+
+  <h3 class="aide-h">{{ 'Pour aller plus loin' if fr else 'Go further' }}</h3>
+  <div class="aide-liens">
+    <a href="/apprendre">{{ ma.ico('learn') }}<span>{{ t('learn') }}</span></a>
+    <a href="/veille">{{ ma.ico('github') }}<span>{{ t('veilleT') }}</span></a>
+    <a href="/importer">{{ ma.ico('download') }}<span>{{ t('importerT') }}</span></a>
+    <a href="/raccourci">{{ ma.ico('phone') }}<span>{{ t('raccourciT') }}</span></a>
+  </div>
+</div>

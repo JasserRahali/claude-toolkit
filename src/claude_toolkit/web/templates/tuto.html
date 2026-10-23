@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ tuto.titre[lang] }} · Toolkit{% endblock %}
+{% block contenu %}
+{% set tc = m.teinte_type(tuto.type) %}
+<header class="top small tc-{{ tc }}">
+  {{ m.topbar(lang, theme, t, '/apprendre') }}
+  <div class="hero-row">
+    <span class="hero-blob">{{ m.ico(tuto.type) }}</span>
+    <div class="hero-txt">
+      <span class="c-type">{{ m.ico('clock') }} {{ tuto.duree }} {{ t('minutes') }}</span>
+      <h1>{{ tuto.titre[lang] }}</h1>
+    </div>
+  </div>
+  <p class="sub lead">{{ tuto.sous[lang] }}</p>
+</header>
+<div class="narrow">
+  <ol class="pas tc-{{ tc }}">
+    {% for titre, texte, code in tuto.etapes[lang] %}
+    <li class="pas-it">
+      <span class="pas-n" aria-hidden="true">{{ loop.index }}</span>
+      <div class="pas-body">
+        <h2>{{ titre }}</h2>
+        <p>{{ texte }}</p>
+        {% if code %}
+        {% if '\n' in code %}
+        <div class="bloc-code"><pre><code>{{ code }}</code></pre><button class="pill" type="button" data-copier="{{ code }}" data-ok="{{ t('copied') }}">{{ m.ico('copy') }}<span>{{ t('copy') }}</span></button></div>
+        {% else %}{{ m.copie(code, t) }}{% endif %}
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% set idx = (tutos|map(attribute='id')|list).index(tuto.id) %}
+  {% set suivant = tutos[(idx + 1) % tutos|length] %}
+  <a class="row-link tc-{{ m.teinte_type(suivant.type) }}" href="/apprendre/t/{{ suivant.id }}">
+    <span class="row-blob">{{ m.ico(suivant.type) }}</span>
+    <span class="row-txt"><small>{{ t('tutoSuivant') }}</small><b>{{ suivant.titre[lang] }}</b></span>
+    {{ m.ico('chevron', 'ic chev') }}
+  </a>
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('learn', t) }}{% endblock %}

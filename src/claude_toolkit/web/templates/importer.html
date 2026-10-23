@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('importerT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  {{ m.topbar(lang, theme, t, '/') }}
+  <h1>{{ t('importerT') }}</h1>
+  <p class="sub">{{ t('importerSub') }}</p>
+</header>
+<div class="narrow">
+  {% if erreur %}<div class="erreurs" role="alert">{{ m.ico('alert') }}<span>{{ erreur }}</span></div>{% endif %}
+  {% if kit %}
+  {% set s = kit.situation %}
+  <form method="post" action="/importer/confirmer" class="import-apercu" data-busy="{{ t('busy') }}">
+    <div class="row-link static tc-{{ s.id|teinte }}">
+      <span class="row-blob" aria-hidden="true">{{ s.emoji }}</span>
+      <span class="row-txt"><b>{{ s.titre[lang] or s.titre.fr }}</b><small>{{ t('importerExiste') if situation_existe else t('importerNouvelle') }}</small></span>
+    </div>
+    <fieldset class="import-liste">
+      <legend class="sr-only">{{ t('outilsT') }}</legend>
+      {% for o in kit.fiches %}
+      {% set deja_la = o.nom|lower in deja %}
+      <label class="import-it tc-{{ m.teinte_type(o.type) }}">
+        <input type="checkbox" name="ids" value="{{ o.id }}" {{ '' if deja_la else 'checked' }}>
+        <span class="c-tile">{{ m.ico(o.type) }}</span>
+        <span class="gg-txt"><b>{% if o.meilleur %}{{ m.ico('star', 'ic star') }}{% endif %}{{ o.nom }}</b><small>{{ o.quand }}{% if deja_la %} · <em>{{ t('importerDeja') }}</em>{% endif %}</small></span>
+        <span class="chip-ok">{{ m.ico('check') }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <p class="muted small">{{ t('importerAide') }}</p>
+    <textarea name="kit" hidden>{{ kit_json }}</textarea>
+    <div class="sticky-cta"><button class="btn primary big" type="submit">{{ m.ico('download') }}<span>{{ t('importerBtn') }}</span></button></div>
+  </form>
+  {% else %}
+  <form method="post" action="/importer" enctype="multipart/form-data" class="add" data-busy="{{ t('busy') }}">
+    <div class="composer">
+      <textarea name="texte" placeholder="{{ t('importerColler') }}" aria-label="{{ t('importerColler') }}" spellcheck="false">{{ texte or '' }}</textarea>
+      <div class="composer-bar">
+        <button class="pill" type="button" data-coller hidden>{{ m.ico('clipboard') }}<span>{{ t('paste') }}</span></button>
+        <label class="pill fichier">
+          {{ m.ico('clip') }}<span data-fichier-nom>{{ t('importerFichier') }}</span>
+          <input type="file" name="fichier" accept="application/json,.json" class="sr-only">
+        </label>
+      </div>
+    </div>
+    <button class="btn primary big" type="submit">{{ m.ico('eye') }}<span>{{ t('importerVoir') }}</span></button>
+    <p class="muted small">{{ t('importerAide') }}</p>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('import', t) }}{% endblock %}

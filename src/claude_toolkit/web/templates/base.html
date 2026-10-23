@@ -1,20 +1,58 @@
-<!doctype html>
+{% import "_macros.html" as mb %}<!doctype html>
 <html lang="{{ lang }}" data-theme="{{ theme }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titre %}Toolkit{% endblock %}</title>
-<meta name="theme-color" content="{{ '#f7f7fa' if theme == 'light' else '#0b0b10' }}">
+<meta name="theme-color" content="{{ '#fbf8f4' if theme == 'light' else '#14121a' }}">
+<meta name="color-scheme" content="{{ theme }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="{{ 'default' if theme == 'light' else 'black-translucent' }}">
+<meta name="apple-mobile-web-app-title" content="Toolkit">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/static/icon.svg">
-<link rel="stylesheet" href="/static/toolkit.css?v=3">
+<link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/toolkit.css?v=7">
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/r/*/supprimer"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/*.json"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
-<div id="app">
-{% block contenu %}{% endblock %}
-</div>
+<a class="skip" href="#app">{{ t('skip') }}</a>
 {% block nav %}{% endblock %}
-<script src="/static/toolkit.js?v=3" defer></script>
+<main id="app" tabindex="-1">
+{% block contenu %}{% endblock %}
+</main>
+{% if annule %}
+<div class="toast" role="status" data-toast>
+  <span class="toast-ico">{{ mb.ico('trash') }}</span>
+  <span class="toast-txt"><small>{{ t('supprime') }}</small><b>{{ annule.nom }}</b></span>
+  <form method="post" action="/corbeille/{{ annule.jeton }}/restaurer"><button class="toast-act" type="submit">{{ mb.ico('undo') }}{{ t('annuler') }}</button></form>
+  <button class="toast-x" type="button" data-toast-fermer aria-label="{{ t('fermer') }}">{{ mb.ico('x') }}</button>
+  <span class="toast-bar" aria-hidden="true"></span>
+</div>
+{% endif %}
+<dialog class="palette" id="palette" aria-label="{{ t('paletteOuvrir') }}" data-vide="{{ t('paletteVide') }}" data-g-situations="{{ t('paletteSituations') }}" data-g-fiches="{{ t('paletteOutils') }}" data-g-actions="{{ t('paletteActions') }}">
+  <div class="pal-box">
+    <div class="pal-in">
+      {{ mb.ico('search') }}
+      <input type="text" role="combobox" aria-expanded="true" aria-controls="pal-liste" aria-autocomplete="list" placeholder="{{ t('palettePh') }}" aria-label="{{ t('palettePh') }}" autocomplete="off" spellcheck="false" enterkeyhint="go">
+      <kbd class="kbd">esc</kbd>
+    </div>
+    <ul class="pal-liste" id="pal-liste" role="listbox" aria-label="{{ t('palettePh') }}"></ul>
+    <p class="pal-aide">{{ t('paletteAide') }}</p>
+  </div>
+  <template id="pal-ico">{% for nom in ['plus','search','learn','github','inbox','grip','folder','clock','phone','info','sun','download','skill','agent','plugin','mcp','hook','commande','prompt','tuto','article','outil'] %}<span data-i="{{ nom }}">{{ mb.ico(nom) }}</span>{% endfor %}</template>
+</dialog>
+{% if chemin != '/aide' %}
+<dialog class="sheet" id="aide-dialog" aria-labelledby="aide-titre">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <button class="sheet-x" type="button" data-fermer aria-label="{{ t('fermer') }}">{{ mb.ico('x') }}</button>
+  {% include "_aide.html" %}
+  <div class="sheet-foot"><button class="btn primary big" type="button" data-fermer>{{ mb.ico('arrow') }}<span>{{ t('aideOk') }}</span></button></div>
+</dialog>
+{% endif %}
+<div id="annonce" class="sr-only" aria-live="polite"></div>
+<script src="/static/toolkit.js?v=7" defer></script>
 </body>
 </html>

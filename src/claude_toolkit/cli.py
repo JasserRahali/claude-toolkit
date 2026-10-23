@@ -1,4 +1,4 @@
-"""Ligne de commande : toolkit search | show | check | import-installed | serve."""
+"""Ligne de commande : toolkit search | show | check | import-installed | guides | serve."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path
 from claude_toolkit.catalog import Catalog
 from claude_toolkit.depot import Depot
 from claude_toolkit.fiche import Fiche, FicheError
+from claude_toolkit.guides import completer_guides
 from claude_toolkit.importer import importer_installes
 from claude_toolkit.search import hits_json, search
 from claude_toolkit.situations import charger_situations, situations_inconnues
@@ -130,6 +131,15 @@ def _cmd_import(args, cat: Catalog) -> int:
     return 0
 
 
+def _cmd_guides(args, cat: Catalog) -> int:
+    ids = completer_guides(cat, simuler=args.dry_run)
+    for id in ids:
+        print(id)
+    verbe = "à compléter" if args.dry_run else "complété(s)"
+    print(f"{len(ids)} guide(s) {verbe} depuis les SKILL.md installés")
+    return 0
+
+
 def _cmd_serve(args, cat: Catalog) -> int:
     import uvicorn
 
@@ -175,6 +185,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     im.add_argument("--dir", action="append")
     im.set_defaults(fn=_cmd_import)
+
+    gu = sub.add_parser(
+        "guides", help="remplir la documentation vide depuis les SKILL.md installés", parents=[sous_commande_racine]
+    )
+    gu.add_argument("--dry-run", action="store_true", help="lister sans rien écrire")
+    gu.set_defaults(fn=_cmd_guides)
 
     sv = sub.add_parser("serve", help="lancer le site local", parents=[sous_commande_racine])
     sv.add_argument("--port", type=int, default=8080)

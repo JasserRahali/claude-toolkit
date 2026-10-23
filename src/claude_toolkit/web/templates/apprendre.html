@@ -3,17 +3,45 @@
 {% block titre %}{{ t('learn') }} · Toolkit{% endblock %}
 {% block contenu %}
 <header class="top small">
-  <div class="bar"><h1>{{ t('learn') }}</h1>{{ m.switches(lang, theme) }}</div>
-  <p class="sub">{{ t('learnSub') }}</p>
+  {{ m.topbar(lang, theme, t) }}
+  <h1>{{ t('learn') }}</h1>
+  <p class="sub">{{ t('guidesSub') }}</p>
 </header>
-<section class="list">
-  {% for tut in tutos %}
-  <div class="tuto">
-    <span class="t-emoji">{{ tut.emoji }}</span>
-    <span><b>{{ tut.titre[lang] }}</b><small>{{ tut.sous[lang] }}</small></span>
-    <span class="badge">{{ t('bientot') }}</span>
+<div class="learn">
+  <a class="demarrer" href="/aide" data-aide aria-haspopup="dialog">
+    <span class="dm-ico">{{ m.ico('sparkle') }}</span>
+    <span class="dm-txt"><b>{{ t('demarrerT') }}</b><small>{{ t('demarrerSub') }}</small></span>
+    {{ m.ico('arrow', 'ic chev') }}
+  </a>
+
+  <h2 class="h2">{{ t('tutosT') }}</h2>
+  <div class="tutos">
+    {% for tut in tutos %}
+    <a class="tuto tc-{{ m.teinte_type(tut.type) }}" href="/apprendre/t/{{ tut.id }}">
+      <span class="tuto-ico">{{ m.ico(tut.type) }}</span>
+      <span class="tuto-txt"><b>{{ tut.titre[lang] }}</b><small>{{ tut.sous[lang] }}</small></span>
+      <span class="tuto-meta">{{ m.ico('clock') }}{{ tut.duree }} {{ t('minutes') }} · {{ tut.etapes[lang]|length }} {{ t('etape')|lower }}s</span>
+    </a>
+    {% endfor %}
   </div>
+
+  {% if guides %}
+  <h2 class="h2">{{ t('guidesT') }}</h2>
+  {% for s, fiches in guides %}
+  <details class="guide-groupe tc-{{ s.id|teinte }}" {{ 'open' if loop.first else '' }}>
+    <summary><span class="gg-e" aria-hidden="true">{{ s.emoji }}</span><span class="gg-t">{{ s.titre[lang] }}</span><span class="h2-nb">{{ fiches|length }}</span>{{ m.ico('chevdown', 'ic acc-chev') }}</summary>
+    <div class="gg-liste">
+      {% for f in fiches %}
+      <a class="gg-it tc-{{ m.teinte_type(f.type) }}" href="/apprendre/{{ f.id }}">
+        <span class="c-tile">{{ m.ico(f.type) }}</span>
+        <span class="gg-txt"><b>{{ f.nom }}</b><small>{{ f.quand }}</small></span>
+        {{ m.ico('chevron', 'ic chev') }}
+      </a>
+      {% endfor %}
+    </div>
+  </details>
   {% endfor %}
-</section>
+  {% endif %}
+</div>
 {% endblock %}
 {% block nav %}{{ m.nav('learn', t) }}{% endblock %}

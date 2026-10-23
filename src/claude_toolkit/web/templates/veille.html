@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('veilleT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small tc-sky">
+  {{ m.topbar(lang, theme, t, '/') }}
+  <div class="hero-row">
+    <span class="hero-blob">{{ m.ico('github') }}</span>
+    <div class="hero-txt"><h1>{{ t('veilleT') }}</h1><p class="sub">{{ t('veilleSub') }}</p></div>
+  </div>
+</header>
+<div class="narrow">
+  <div class="veille-tete">
+    <p class="muted">
+      {% if etat %}{{ t('veilleLe') }} {{ etat.verifie_le }} · {% else %}{{ t('veilleJamais') }} · {% endif %}{{ nb_suivis }} {{ t('veilleSuivis') }}
+      {% if etat %} · <b>{{ etat.nb_nouveaux }}</b> {{ t('veilleNouveaux') }}{% endif %}
+    </p>
+    {% if nb_suivis %}
+    <form method="post" action="/veille" data-busy="{{ t('busy') }}">
+      <button class="btn primary" type="submit">{{ m.ico('refresh') }}<span>{{ t('veilleVerifier') }}</span></button>
+    </form>
+    {% endif %}
+  </div>
+  {% if not nb_suivis %}
+  <div class="vide"><span class="vide-ico">{{ m.ico('github') }}</span><p>{{ t('veilleRien') }}</p></div>
+  {% endif %}
+  {% if etat %}
+  <ul class="veille">
+    {% for r in etat.repos %}
+    <li class="veille-it {{ 'a-neuf' if r.nouveaux else '' }}">
+      <div class="vi-tete">
+        <a class="vi-repo" href="https://github.com/{{ r.repo }}" target="_blank" rel="noopener noreferrer">{{ m.ico('github') }}<span>{{ r.repo }}</span></a>
+        {% if r.erreur %}<span class="badge warn">{{ m.ico('alert') }}{{ r.erreur }}</span>
+        {% elif r.maj %}<span class="badge new">{{ m.ico('refresh') }}{{ t('veilleMaj') }}</span>
+        {% else %}<span class="badge">{{ m.ico('check') }}{{ t('veilleAJour') }}</span>{% endif %}
+      </div>
+      {% if r.pousse_le %}<small class="muted">{{ t('veillePousse') }} : {{ r.pousse_le }} · {{ r.fiches|join(', ') }}</small>{% endif %}
+      {% if r.nouveaux %}
+      <ul class="vi-neufs">
+        {% for n in r.nouveaux %}
+        <li>{{ m.ico('sparkle') }}<span>{{ n.nom }}</span><a class="pill" href="/ajouter?url={{ n.url|urlencode }}">{{ m.ico('plus') }}<span>{{ t('veilleAjouter') }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('veille', t) }}{% endblock %}

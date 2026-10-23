@@ -3,20 +3,30 @@
 {% block titre %}{{ t('addT') }} · Toolkit{% endblock %}
 {% block contenu %}
 <header class="top small">
-  <div class="bar"><h1>{{ t('addT') }}</h1>{{ m.switches(lang, theme) }}</div>
+  {{ m.topbar(lang, theme, t) }}
+  <h1>{{ t('addT') }}</h1>
   <p class="sub">{{ t('addSub') }}</p>
 </header>
-{% if erreur %}<div class="erreurs" role="alert">{{ erreur }}</div>{% endif %}
-<section class="add">
-  <form class="add" method="post" action="/ajouter" enctype="multipart/form-data">
-    <textarea name="texte" placeholder="{{ t('addPh') }}"></textarea>
-    <label class="ghost fichier">
-      <span>{{ t('file') }}</span>
-      <input type="file" name="pdf" accept="application/pdf" hidden>
-    </label>
-    <div class="row"><button class="primary" type="submit">{{ t('addT') }}</button></div>
+{% if erreur %}<div class="erreurs" role="alert">{{ m.ico('alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<div class="narrow">
+  <form class="add" method="post" action="/ajouter" enctype="multipart/form-data" data-busy="{{ t('busy') }}">
+    <div class="composer">
+      <textarea name="texte" placeholder="{{ t('addPh') }}" aria-label="{{ t('addPh') }}" enterkeyhint="done"></textarea>
+      <div class="composer-bar">
+        <button class="pill" type="button" data-coller hidden>{{ m.ico('clipboard') }}<span>{{ t('paste') }}</span></button>
+        <label class="pill fichier">
+          {{ m.ico('clip') }}<span data-fichier-nom>{{ t('file') }}</span>
+          <input type="file" name="pdf" accept="application/pdf" class="sr-only">
+        </label>
+      </div>
+    </div>
+    <button class="btn primary big" type="submit">{{ m.ico('arrow') }}<span>{{ t('addT') }}</span></button>
   </form>
-  <a class="tip" href="/raccourci">{{ t('raccourciLien') }} ›</a>
-</section>
+  <a class="row-link tc-sky" href="/raccourci">
+    <span class="row-blob">{{ m.ico('phone') }}</span>
+    <span class="row-txt"><b>{{ t('raccourciLien') }}</b><small>{{ t('raccourciSubCourt') }}</small></span>
+    {{ m.ico('chevron', 'ic chev') }}
+  </a>
+</div>
 {% endblock %}
 {% block nav %}{{ m.nav('add', t) }}{% endblock %}

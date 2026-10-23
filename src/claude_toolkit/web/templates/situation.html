@@ -2,20 +2,78 @@
 {% import "_macros.html" as m %}
 {% block titre %}{{ groupe.situation.titre[lang] }} · Toolkit{% endblock %}
 {% block contenu %}
-<header class="top small">
-  <div class="bar"><a href="/" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
-  <h1><span>{{ groupe.situation.emoji }}</span> {{ groupe.situation.titre[lang] }}</h1>
-  <p class="sub">{{ groupe.situation.sous[lang] }}</p>
+{% set sid = groupe.situation.id %}
+{% set nb = (1 if groupe.meilleur else 0) + groupe.autres|length %}
+<header class="top small tc-{{ sid|teinte }}">
+  {{ m.topbar(lang, theme, t, '/') }}
+  <div class="hero-row">
+    <span class="hero-blob" aria-hidden="true">{{ groupe.situation.emoji }}</span>
+    <div class="hero-txt">
+      <h1>{{ groupe.situation.titre[lang] }}</h1>
+      <p class="sub">{{ groupe.situation.sous[lang] }}</p>
+    </div>
+  </div>
+  {% if nb %}
+  <div class="hero-actions">
+    {% if nb > 0 and autres_situations %}
+    <label class="pill sel-toggle"><input type="checkbox" id="sel-mode" class="sr-only" data-sel-mode>{{ m.ico('select') }}<span>{{ t('selectionner') }}</span></label>
+    {% endif %}
+    <button class="pill" type="button" data-partager data-titre="{{ groupe.situation.emoji }} {{ groupe.situation.titre[lang] }} · Toolkit" data-texte="{{ kit_md }}" data-ok="{{ t('kitCopie') }}">{{ m.ico('share') }}<span>{{ t('partager') }}</span></button>
+    <a class="pill pill-mini" href="/s/{{ sid }}/kit.json" download>{{ m.ico('download') }}<span>.json</span></a>
+  </div>
+  {% endif %}
 </header>
-{% if range_id %}
-<div class="ok-banner" role="status"><b>{{ t('range') }}</b>{% if msg %}<span>{{ msg }}</span>{% endif %}</div>
+
+{% if range_fiche and sid in range_fiche.situations %}
+<div class="ok-banner range-banner" role="status">
+  <span class="rb-ico">{{ m.ico('check') }}</span>
+  <div class="rb-body">
+    <p class="rb-titre"><b>{{ t('range') }}</b> {{ t('rangeDans') }} <b>{{ groupe.situation.titre[lang] }}</b> <a href="/r/{{ range_fiche.id }}">{{ t('voirFiche') }} {{ m.ico('arrow') }}</a></p>
+    {% if msg %}<p class="rb-msg">{{ msg }}</p>{% endif %}
+    {% if autres_situations %}
+    <form class="rb-move" method="post" action="/r/{{ range_fiche.id }}/deplacer">
+      <input type="hidden" name="depuis" value="{{ sid }}">
+      <span class="rb-q">{{ t('pasLaBonne') }}</span>
+      <div class="rb-chips">
+        {% for s in autres_situations %}<button class="mchip tc-{{ s.id|teinte }}" type="submit" name="vers" value="{{ s.id }}"><span aria-hidden="true">{{ s.emoji }}</span>{{ s.titre[lang] }}</button>{% endfor %}
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% elif deplaces %}
+<div class="ok-banner" role="status">{{ m.ico('check') }}<span><b>{{ deplaces }} {{ t('deplaces') }}</b></span></div>
+{% elif importes %}
+<div class="ok-banner" role="status">{{ m.ico('check') }}<span><b>{{ importes }} {{ t('importes') }}</b></span></div>
+{% elif msg %}
+<div class="ok-banner" role="status">{{ m.ico('alert') }}<span>{{ msg }}</span></div>
 {% endif %}
-<section class="list">
-  {% if groupe.meilleur %}{{ m.carte(groupe.meilleur, lang, t, True) }}{% endif %}
+
+<section class="list cards">
+  {% if groupe.meilleur %}{{ m.carte(groupe.meilleur, lang, t, True, selection=True) }}{% endif %}
   {% if groupe.autres %}
-  <h2 class="h2">{{ t('also') }}</h2>
-  {% for o in groupe.autres %}{{ m.carte(o, lang, t, False) }}{% endfor %}
+  <h2 class="h2">{{ t('also') }} <span class="h2-nb">{{ groupe.autres|length }}</span></h2>
+  {% for o in groupe.autres %}{{ m.carte(o, lang, t, False, selection=True) }}{% endfor %}
+  {% endif %}
+  {% if not groupe.meilleur and not groupe.autres %}
+  <div class="vide">
+    <span class="vide-ico">{{ m.ico('inbox') }}</span>
+    <p>{{ t('videSituation') }}</p>
+    <a class="btn primary" href="/ajouter">{{ m.ico('plus') }}{{ t('videSituationCta') }}</a>
+  </div>
   {% endif %}
 </section>
+
+{% if nb and autres_situations %}
+<form class="sel-bar" id="form-deplacer" method="post" action="/s/{{ sid }}/deplacer" data-sel-bar>
+  <span class="sel-nb" aria-live="polite"><b data-sel-nb>0</b> <span class="sel-lab">{{ t('selectionnes') }}</span></span>
+  <label class="sr-only" for="sel-vers">{{ t('deplacerVers') }}</label>
+  <select id="sel-vers" name="vers" required>
+    <option value="" disabled selected>{{ t('deplacerVers') }}</option>
+    {% for s in autres_situations %}<option value="{{ s.id }}">{{ s.emoji }} {{ s.titre[lang] }}</option>{% endfor %}
+  </select>
+  <button class="btn primary" type="submit" data-sel-go disabled>{{ m.ico('move') }}<span>{{ t('deplacer') }}</span></button>
+</form>
+{% endif %}
 {% endblock %}
 {% block nav %}{{ m.nav('', t) }}{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('ordreT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  {{ m.topbar(lang, theme, t, '/') }}
+  <h1>{{ t('ordreT') }}</h1>
+  <p class="sub">{{ t('ordreSub') }}</p>
+</header>
+<div class="narrow">
+  <form method="post" action="/situations/ordre" class="ordre-form">
+    <ol class="ordre" data-ordre>
+      {% for g in groupes %}
+      <li class="ordre-it tc-{{ g.situation.id|teinte }}" data-id="{{ g.situation.id }}">
+        <input type="hidden" name="ordre" value="{{ g.situation.id }}">
+        <span class="ordre-poignee" data-poignee aria-hidden="true" title="{{ t('glisser') }}">{{ m.ico('grip') }}</span>
+        <span class="row-blob" aria-hidden="true">{{ g.situation.emoji }}</span>
+        <span class="row-txt"><b>{{ g.situation.titre[lang] }}</b><small>{{ g.nb }} {{ t('outil') if g.nb == 1 else t('outils') }}</small></span>
+        <span class="ordre-btns">
+          <button type="button" class="ordre-b" data-monter aria-label="{{ t('monter') }} : {{ g.situation.titre[lang] }}">{{ m.ico('chevup') }}</button>
+          <button type="button" class="ordre-b" data-descendre aria-label="{{ t('descendre') }} : {{ g.situation.titre[lang] }}">{{ m.ico('chevdown') }}</button>
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="sticky-cta"><button class="btn primary big" type="submit">{{ m.ico('check') }}<span>{{ t('ordreSave') }}</span></button></div>
+  </form>
+</div>
+{% endblock %}
+{% block nav %}{{ m.nav('ordre', t) }}{% endblock %}

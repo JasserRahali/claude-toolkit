@@ -2,43 +2,85 @@
 {% import "_macros.html" as m %}
 {% block titre %}{{ f.nom }} · Toolkit{% endblock %}
 {% block contenu %}
-<header class="top small">
-  <div class="bar"><a href="/" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
-  <h1>{{ f.nom }}</h1>
-  <p class="sub">{{ f.quand }}</p>
+{% set tc = m.teinte_type(f.type) %}
+<header class="top small tc-{{ tc }}">
+  {{ m.topbar(lang, theme, t, '/') }}
+  <div class="hero-row">
+    <span class="hero-blob">{{ m.ico(f.type) }}</span>
+    <div class="hero-txt">
+      <span class="c-type">{{ f.type }}</span>
+      <h1>{{ f.nom }}</h1>
+    </div>
+    {{ m.etoile(f, t, 'c-fav big') }}
+  </div>
+  {% if f.quand %}<p class="sub lead">{{ f.quand }}</p>{% endif %}
 </header>
-<section class="list">
-  <article class="outil">
-    <div class="o-head"><span class="o-nom">{{ f.nom }}</span><span class="badge b-{{ f.type }}">{{ f.type }}</span></div>
+
+<div class="fiche tc-{{ tc }}">
+  <div class="fiche-main">
     {% if f.fait %}
-    <ul class="o-why">{% for p in f.fait %}<li>{{ p }}</li>{% endfor %}</ul>
+    <section class="panel">
+      <h2 class="panel-t">{{ t('whatT') }}</h2>
+      <ul class="checks">{% for p in f.fait %}<li>{{ m.ico('check') }}<span>{{ p }}</span></li>{% endfor %}</ul>
+    </section>
     {% endif %}
-    {% if f.comment %}<div class="o-use"><span class="o-use-lab">{{ t('how') }}</span>{{ f.comment }}</div>{% endif %}
-    {% for cmd in f.installer %}
-    <button class="copy" type="button" data-copier="{{ cmd }}" data-ok="{{ t('copied') }}"><code>{{ cmd }}</code><b>{{ t('copy') }}</b></button>
-    {% endfor %}
-  </article>
+    {% if f.comment %}
+    <section class="panel how">
+      <h2 class="panel-t">{{ t('how') }}</h2>
+      <p>{{ f.comment }}</p>
+    </section>
+    {% endif %}
+    {% if corps_html %}
+    <section class="panel">
+      <h2 class="panel-t">{{ t('docT') }}</h2>
+      <div class="corps">{{ corps_html|safe }}</div>
+    </section>
+    {% endif %}
+  </div>
 
-  {% if f.domaines %}
-  <div class="tags">{% for d in f.domaines %}<span class="badge">{{ d }}</span>{% endfor %}</div>
-  {% endif %}
+  <aside class="fiche-side">
+    {% if f.installer %}
+    <section class="panel">
+      <h2 class="panel-t">{{ t('installT') }}</h2>
+      {% for cmd in f.installer %}{{ m.copie(cmd, t) }}{% endfor %}
+      {% if f.installer|length > 1 %}{{ m.tout_copier(f.installer, t) }}{% endif %}
+    </section>
+    {% endif %}
 
-  {% if sources or f.fichiers %}
-  <ul class="sources">
-    {% for s in sources %}
-    <li>{{ s.icone }} {% if s.createur %}{{ 'Vu sur' if lang == 'fr' else 'Seen on' }} : {% endif %}{% if s.sure %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.libelle }}</a>{% else %}{{ s.libelle }} ({{ s.url }}){% endif %}{% if s.createur %} {{ s.createur }}{% endif %}{% if s.date %} ({{ s.date }}){% endif %}</li>
-    {% endfor %}
-    {% for nom in f.fichiers %}
-    <li>📎 <a href="/r/{{ f.id }}/fichiers/{{ nom|urlencode }}">{{ nom }}</a></li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+    {% if sources or f.fichiers %}
+    <section class="panel">
+      <h2 class="panel-t">{{ t('sourcesT') }}</h2>
+      <ul class="sources">
+        {% for s in sources %}
+        <li>
+          <span class="src-ico">{{ m.icone_source(s.type) }}</span>
+          <span class="src-txt">
+            {% if s.sure %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.libelle }}</a>{% else %}<span>{{ s.libelle }}</span> <small class="src-url">{{ s.url }}</small>{% endif %}
+            {% if s.createur or s.date %}<small>{% if s.createur %}{{ t('seenOn') }} : {{ s.createur }}{% endif %}{% if s.date %} · {{ s.date }}{% endif %}</small>{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+        {% for nom in f.fichiers %}
+        <li><span class="src-ico">{{ m.ico('clip') }}</span><span class="src-txt"><a href="/r/{{ f.id }}/fichiers/{{ nom|urlencode }}">{{ nom }}</a></span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
 
-  {% if f.note %}<p class="note">✏️ <i>{{ 'Ma note' if lang == 'fr' else 'My note' }} : {{ f.note }}</i></p>{% endif %}
+    {% if f.domaines %}
+    <div class="tags">{% for d in f.domaines %}<span class="tag">{{ d }}</span>{% endfor %}</div>
+    {% endif %}
 
-  {% if corps_html %}<div class="corps">{{ corps_html|safe }}</div>{% endif %}
+    {% if f.note %}
+    <section class="panel note">
+      <h2 class="panel-t">{{ m.ico('note') }}{{ t('noteT') }}</h2>
+      <p>{{ f.note }}</p>
+    </section>
+    {% endif %}
 
-  <p class="modif"><a class="back" href="/r/{{ f.id }}/modifier">✏️ {{ t('modifier') }}</a></p>
-</section>
+    <a class="btn ghost wide" href="/apprendre/{{ f.id }}">{{ m.ico('book') }}{{ t('guideBtn') }}</a>
+    <a class="btn ghost wide" href="/r/{{ f.id }}/modifier">{{ m.ico('edit') }}{{ t('modifier') }}</a>
+  </aside>
+</div>
 {% endblock %}
-{% block nav %}{{ m.nav('home', t) }}{% endblock %}
+{% block nav %}{{ m.nav('', t) }}{% endblock %}
