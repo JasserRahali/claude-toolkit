@@ -71,6 +71,8 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
     etat: dict = {"sig": None, "cat": None, "sit": None}
 
     def catalogue() -> Catalog:
+        if depot is not None:
+            depot.rafraichir()
         sig = _signature(root)
         if etat["cat"] is None or sig != etat["sig"]:
             etat["cat"] = Catalog.load(root)
