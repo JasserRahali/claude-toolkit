@@ -110,10 +110,7 @@ def test_serve_options(resources_root, monkeypatch):
         appele["port"] = port
 
     monkeypatch.setattr(uvicorn, "run", fake_run)
-    assert (
-        main(["--root", str(resources_root), "serve", "--host", "0.0.0.0", "--port", "8123"])
-        == 0
-    )
+    assert main(["serve", "--root", str(resources_root), "--host", "0.0.0.0", "--port", "8123"]) == 0
     assert appele["host"] == "0.0.0.0"
     assert appele["port"] == 8123
     assert appele["app"].state.depot.actif is True
