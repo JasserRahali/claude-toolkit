@@ -211,6 +211,9 @@ def test_manifest_et_statiques(resources_root):
     c = client(resources_root)
     assert c.get("/static/manifest.webmanifest").json()["name"] == "Toolkit"
     assert c.get("/static/toolkit.css").status_code == 200
+    html = c.get("/").text
+    assert "/static/toolkit.css?v=2" in html
+    assert "/static/toolkit.js?v=2" in html
 
 
 def test_fichiers_entetes_et_inline(resources_root):
