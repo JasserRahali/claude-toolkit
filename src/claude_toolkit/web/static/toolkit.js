@@ -1,5 +1,11 @@
 // Toolkit v2 — thème, cartes tactiles et bouton Copier.
 (function () {
+  function fermerTout(sauf) {
+    document.querySelectorAll(".delete-revealed").forEach(function (c) {
+      if (c !== sauf) c.classList.remove("delete-revealed");
+    });
+  }
+
   function poser(cle, valeur) {
     document.cookie = cle + "=" + valeur + ";path=/;max-age=31536000;SameSite=Lax";
   }
@@ -18,6 +24,12 @@
     var deleteButton = e.target.closest(".delete-action");
     if (deleteButton) {
       e.stopPropagation();
+      return;
+    }
+
+    if (document.querySelector(".delete-revealed")) {
+      fermerTout(null);
+      e.preventDefault();
       return;
     }
 
@@ -65,9 +77,8 @@
       var dx = touch.clientX - startX;
       var dy = touch.clientY - startY;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        card.dataset.swiping = "1";
+        fermerTout(card);
         card.classList.toggle("delete-revealed", dx < 0);
-        setTimeout(function () { card.dataset.swiping = "0"; }, 0);
       }
     }, {passive: true});
   });
