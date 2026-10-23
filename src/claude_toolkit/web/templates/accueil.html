@@ -21,6 +21,11 @@
     <span class="t-nb">{{ g.nb }} {{ t('outil') if g.nb == 1 else t('outils') }}</span>
   </a>
   {% endfor %}
+  <a class="tuile tuile-add" href="/situations/nouveau">
+    <span class="t-emoji">＋</span>
+    <span class="t-titre">{{ t('addSection') }}</span>
+    <span class="t-sous">{{ t('addSectionSub') }}</span>
+  </a>
 </section>
 <p class="foot">{{ nb_outils }} {{ t('foot') }}</p>
 {% endblock %}

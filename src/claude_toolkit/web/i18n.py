@@ -26,6 +26,8 @@ TEXTES: dict[str, dict[str, str]] = {
     "copy": {"fr": "Copier", "en": "Copy"},
     "copied": {"fr": "Copié ✓", "en": "Copied ✓"},
     "modifier": {"fr": "Modifier", "en": "Edit"},
+    "delete": {"fr": "Supprimer", "en": "Delete"},
+    "open": {"fr": "Ouvrir", "en": "Open"},
     "chercherT": {"fr": "Rechercher", "en": "Search"},
     "chercherVide": {"fr": "Rien trouvé.", "en": "Nothing found."},
     "chercherSituations": {"fr": "Situations", "en": "Situations"},
@@ -81,6 +83,18 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "To file from the share sheet, in 5 steps.",
     },
     "apercu": {"fr": "Aperçu", "en": "Preview"},
+    "addSection": {"fr": "Ajouter une section", "en": "Add a section"},
+    "addSectionSub": {
+        "fr": "Crée une nouvelle situation avec son icône.",
+        "en": "Create a new situation with its icon.",
+    },
+    "sectionId": {"fr": "Identifiant", "en": "Identifier"},
+    "sectionIcon": {"fr": "Icône", "en": "Icon"},
+    "sectionTitleFr": {"fr": "Titre français", "en": "French title"},
+    "sectionTitleEn": {"fr": "Titre anglais", "en": "English title"},
+    "sectionSubFr": {"fr": "Description française", "en": "French description"},
+    "sectionSubEn": {"fr": "Description anglaise", "en": "English description"},
+    "sectionCreate": {"fr": "Créer la section", "en": "Create section"},
 }
 
 # Les 4 tutos de l'écran « Apprendre » (emoji, titre, sous-titre), bilingues.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from claude_toolkit.fiche import Fiche, FicheError
+from claude_toolkit.fiche import ID_RE, Fiche, FicheError
 from claude_toolkit.search import search
 
 
@@ -34,6 +34,41 @@ def charger_situations(root: Path) -> list[Situation]:
             entree = d.get("id", f"entrée {i}") if isinstance(d, dict) else f"entrée {i}"
             raise FicheError(f"situations.yaml : « {entree} » : clé manquante {e}") from e
     return situations
+
+
+def ajouter_situation(
+    root: Path,
+    *,
+    id: str,
+    emoji: str,
+    titre_fr: str,
+    titre_en: str,
+    sous_fr: str,
+    sous_en: str,
+) -> Path:
+    """Ajoute une situation bilingue et renvoie le fichier modifié."""
+    valeurs = {
+        "id": id.strip(),
+        "emoji": emoji.strip(),
+        "titre": {"fr": titre_fr.strip(), "en": titre_en.strip()},
+        "sous": {"fr": sous_fr.strip(), "en": sous_en.strip()},
+    }
+    if not ID_RE.fullmatch(valeurs["id"]):
+        raise FicheError("L'identifiant doit contenir uniquement des lettres, chiffres et tirets.")
+    if not all(valeurs["titre"].values()) or not all(valeurs["sous"].values()):
+        raise FicheError("Les titres et descriptions FR/EN sont obligatoires.")
+    if not valeurs["emoji"]:
+        raise FicheError("Ajoute une icône.")
+
+    fichier = root / "situations.yaml"
+    data = yaml.safe_load(fichier.read_text(encoding="utf-8")) if fichier.is_file() else []
+    if not isinstance(data, list):
+        raise FicheError("situations.yaml doit contenir une liste.")
+    if any(str(entree.get("id", "")) == valeurs["id"] for entree in data if isinstance(entree, dict)):
+        raise FicheError(f"La section « {valeurs['id']} » existe déjà.")
+    data.append(valeurs)
+    fichier.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return fichier
 
 
 @dataclass

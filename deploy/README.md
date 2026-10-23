@@ -34,11 +34,13 @@ Sur GitHub : `JasserRahali/claude-toolkit` → *Settings → Deploy keys → Add
 ## 2. Préparer /srv/toolkit
 
 ```bash
+ssh jr-app 'sudo mkdir -p /srv/toolkit && sudo chown deploy:deploy /srv/toolkit'   # /srv appartient à root
 ssh jr-app 'mkdir -p /srv/toolkit/{data,ssh} && chmod 700 /srv/toolkit/ssh'
 scp deploy/docker-compose.yml jr-app:/srv/toolkit/
 scp ~/.ssh/toolkit-deploy_ed25519 jr-app:/srv/toolkit/ssh/id_ed25519
 ssh jr-app 'chmod 600 /srv/toolkit/ssh/id_ed25519'
-ssh jr-app 'ssh-keyscan -t ed25519 github.com > /srv/toolkit/ssh/known_hosts'
+# tous les types de clé : sinon ssh tente de compléter known_hosts (monté en lecture seule) et logue des erreurs
+ssh jr-app 'ssh-keyscan github.com > /srv/toolkit/ssh/known_hosts'
 ssh jr-app 'cd /srv/toolkit && cp /dev/null .env && chmod 600 .env && echo TAG=latest > .env'
 
 # clone du dépôt avec la clé de déploiement (user/groupe 1000 = utilisateur du conteneur)

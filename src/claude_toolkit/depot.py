@@ -108,7 +108,7 @@ class Depot:
             return None
         with self._verrou:
             try:
-                self._git("add", "--", *(str(c) for c in chemins))
+                self._git("add", "-A", "--", *(str(c) for c in chemins))
                 self._git("commit", "-m", f"{message}\n\n{TRAILER}")
             except Exception:
                 _logger.exception("échec du commit local git (add/commit)")

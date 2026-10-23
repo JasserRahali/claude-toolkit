@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import uuid
+import shutil
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ from claude_toolkit.fiche import Fiche, FicheError
 from claude_toolkit.prefill import Brouillon, brouillon_depuis, brouillon_pdf, brouillon_texte
 from claude_toolkit.rangement import Formulaire, ranger
 from claude_toolkit.search import hits_json, normaliser, search
-from claude_toolkit.situations import charger_situations, grouper
+from claude_toolkit.situations import ajouter_situation, charger_situations, grouper
 from claude_toolkit.web import i18n
 
 HERE = Path(__file__).parent
@@ -123,7 +124,7 @@ def _formulaire_depuis_form(form) -> Formulaire:
 
 
 def _lang(request: Request) -> str:
-    valeur = request.cookies.get("tk-lang", "")
+    valeur = request.query_params.get("lang") or request.cookies.get("tk-lang", "")
     return valeur if valeur in i18n.LANGUES else "fr"
 
 
@@ -175,7 +176,11 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
             origine = request.headers.get("origin")
             if origine and urlparse(origine).netloc != request.headers.get("host", ""):
                 return HTMLResponse("Origine refusée", status_code=403)
-        return await call_next(request)
+        response = await call_next(request)
+        langue = request.query_params.get("lang")
+        if langue in i18n.LANGUES:
+            response.set_cookie("tk-lang", langue, max_age=31536000, path="/", samesite="lax")
+        return response
 
     def catalogue() -> Catalog:
         if depot is not None:
@@ -319,6 +324,47 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
         if fiche is None:
             return HTMLResponse("Fiche introuvable", status_code=404)
         return rendre_ranger(request, cat, _formulaire_depuis_fiche(fiche))
+
+    @app.post("/r/{id}/supprimer")
+    def supprimer(request: Request, id: str):
+        cat = catalogue()
+        fiche = cat.get(id)
+        if fiche is None:
+            return HTMLResponse("Fiche introuvable", status_code=404)
+        dossier = (cat.root / "resources" / id).resolve()
+        resources = (cat.root / "resources").resolve()
+        if not dossier.is_relative_to(resources) or dossier == resources:
+            return HTMLResponse("Fiche introuvable", status_code=404)
+        shutil.rmtree(dossier)
+        if depot is not None:
+            depot.enregistrer([dossier], f"toolkit: delete {id}")
+        return RedirectResponse("/", status_code=303)
+
+    @app.get("/situations/nouveau", response_class=HTMLResponse)
+    def nouvelle_situation(request: Request):
+        cat = catalogue()
+        return templates.TemplateResponse(request, "situation_nouvelle.html", contexte(request, cat))
+
+    @app.post("/situations", response_class=HTMLResponse)
+    async def creer_situation(request: Request):
+        cat = catalogue()
+        form = await request.form()
+        try:
+            chemin = ajouter_situation(
+                cat.root,
+                id=form.get("id") or "",
+                emoji=form.get("emoji") or "",
+                titre_fr=form.get("titre_fr") or "",
+                titre_en=form.get("titre_en") or "",
+                sous_fr=form.get("sous_fr") or "",
+                sous_en=form.get("sous_en") or "",
+            )
+        except FicheError as exc:
+            ctx = contexte(request, cat) | {"erreur": str(exc)}
+            return templates.TemplateResponse(request, "situation_nouvelle.html", ctx, status_code=422)
+        if depot is not None:
+            depot.enregistrer([chemin], "toolkit: add situation")
+        return RedirectResponse("/", status_code=303)
 
     @app.get("/r/{id}/completer", response_class=HTMLResponse)
     def completer(request: Request, id: str, url: str = ""):

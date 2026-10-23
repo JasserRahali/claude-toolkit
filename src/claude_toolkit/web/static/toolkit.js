@@ -1,4 +1,4 @@
-// Toolkit v2 — bascules FR/EN et thème (cookies, path=/, 1 an, SameSite=Lax) + bouton Copier.
+// Toolkit v2 — thème, cartes tactiles et bouton Copier.
 (function () {
   function poser(cle, valeur) {
     document.cookie = cle + "=" + valeur + ";path=/;max-age=31536000;SameSite=Lax";
@@ -8,13 +8,22 @@
     var bascule = e.target.closest("[data-bascule]");
     if (bascule) {
       var root = document.documentElement;
-      if (bascule.dataset.bascule === "lang") {
-        poser("tk-lang", root.lang === "en" ? "fr" : "en");
-      } else {
+      if (bascule.dataset.bascule === "theme") {
         poser("tk-theme", root.dataset.theme === "light" ? "dark" : "light");
+        location.reload();
       }
-      location.reload();
       return;
+    }
+
+    var deleteButton = e.target.closest(".delete-action");
+    if (deleteButton) {
+      e.stopPropagation();
+      return;
+    }
+
+    var card = e.target.closest("[data-card-href]");
+    if (card && !e.target.closest("a,button,input,form")) {
+      location.href = card.dataset.cardHref;
     }
 
     var copier = e.target.closest("[data-copier]");
@@ -32,5 +41,34 @@
         }, 1500);
       }
     }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var card = e.target.closest("[data-card-href]");
+    if (card && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      location.href = card.dataset.cardHref;
+    }
+  });
+
+  document.querySelectorAll("[data-card-href]").forEach(function (card) {
+    var startX = 0;
+    var startY = 0;
+    card.addEventListener("touchstart", function (e) {
+      var touch = e.changedTouches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      card.dataset.swiping = "0";
+    }, {passive: true});
+    card.addEventListener("touchend", function (e) {
+      var touch = e.changedTouches[0];
+      var dx = touch.clientX - startX;
+      var dy = touch.clientY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        card.dataset.swiping = "1";
+        card.classList.toggle("delete-revealed", dx < 0);
+        setTimeout(function () { card.dataset.swiping = "0"; }, 0);
+      }
+    }, {passive: true});
   });
 })();

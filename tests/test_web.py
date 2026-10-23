@@ -50,6 +50,14 @@ def test_accueil_en_sombre_clair(resources_root):
     assert "What do you want to do" in r.text
 
 
+def test_lang_query_renders_language_and_persists_cookie(resources_root):
+    r = client(resources_root).get("/?lang=en")
+    assert r.status_code == 200
+    assert '<html lang="en"' in r.text
+    assert "What do you want to do" in r.text
+    assert "tk-lang=en" in r.headers["set-cookie"]
+
+
 def test_cookie_invalide_defaut(resources_root):
     c = client(resources_root)
     c.cookies.update({"tk-lang": "xx", "tk-theme": "rose"})
@@ -133,6 +141,39 @@ def test_fiche(resources_root):
 
 def test_fiche_inconnue_404(resources_root):
     assert client(resources_root).get("/r/nope").status_code == 404
+
+
+def test_carte_entièrement_cliquable(resources_root):
+    r = client(resources_root).get("/s/review")
+    assert 'data-card-href="/r/pr-reviewer"' in r.text
+    assert 'aria-label="Ouvrir PR Reviewer"' in r.text
+
+
+def test_supprimer_fiche(resources_root):
+    r = client(resources_root).post("/r/pr-reviewer/supprimer", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/"
+    assert not (resources_root / "resources" / "pr-reviewer").exists()
+
+
+def test_ajouter_situation(resources_root):
+    r = client(resources_root).post(
+        "/situations",
+        data={
+            "id": "ship",
+            "emoji": "🚢",
+            "titre_fr": "Livrer une app",
+            "titre_en": "Ship an app",
+            "sous_fr": "Déployer sans stress",
+            "sous_en": "Deploy without stress",
+        },
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    assert r.headers["location"] == "/"
+    contenu = (resources_root / "situations.yaml").read_text(encoding="utf-8")
+    assert "id: ship" in contenu
+    assert "Ship an app" in contenu
 
 
 def test_fichiers_traversal(resources_root):
