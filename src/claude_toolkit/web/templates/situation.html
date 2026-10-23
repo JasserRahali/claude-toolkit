@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ groupe.situation.titre[lang] }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  <div class="bar"><a href="/" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
+  <h1><span>{{ groupe.situation.emoji }}</span> {{ groupe.situation.titre[lang] }}</h1>
+  <p class="sub">{{ groupe.situation.sous[lang] }}</p>
+</header>
+<section class="list">
+  {% if groupe.meilleur %}{{ m.carte(groupe.meilleur, lang, t, True) }}{% endif %}
+  {% if groupe.autres %}
+  <h2 class="h2">{{ t('also') }}</h2>
+  {% for o in groupe.autres %}{{ m.carte(o, lang, t, False) }}{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}
+{% block nav %}{{ m.nav('', t) }}{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('learn') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  <div class="bar"><h1>{{ t('learn') }}</h1>{{ m.switches(lang, theme) }}</div>
+  <p class="sub">{{ t('learnSub') }}</p>
+</header>
+<section class="list">
+  {% for tut in tutos %}
+  <div class="tuto">
+    <span class="t-emoji">{{ tut.emoji }}</span>
+    <span><b>{{ tut.titre[lang] }}</b><small>{{ tut.sous[lang] }}</small></span>
+    <span class="badge">{{ t('bientot') }}</span>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block nav %}{{ m.nav('learn', t) }}{% endblock %}

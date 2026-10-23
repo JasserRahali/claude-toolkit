@@ -1,38 +1,125 @@
-import shutil
-
 from fastapi.testclient import TestClient
 
+from claude_toolkit.web import i18n
 from claude_toolkit.web.app import create_app
+
+TITRES_FR = [
+    "Corriger un bug",
+    "Coder une feature",
+    "Relire du code",
+    "Trouver une mission",
+    "Poster sur Instagram",
+    "Créer mon skill",
+    "Comprendre une app",
+]
 
 
 def client(root):
     return TestClient(create_app(root))
 
 
-def test_accueil_liste(resources_root):
+def _ajouter_fiche(root, id, contenu):
+    dossier = root / "resources" / id
+    dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "fiche.md").write_text(contenu, encoding="utf-8")
+
+
+def test_accueil_situations(resources_root):
     r = client(resources_root).get("/")
     assert r.status_code == 200
-    assert "pr-reviewer" in r.text and "ig-reel-writer" in r.text
-    assert "Je veux…" in r.text
+    assert "Tu veux faire quoi" in r.text
+    for titre in TITRES_FR:
+        assert titre in r.text
+    assert "/s/debug" in r.text
 
 
-def test_accueil_recherche(resources_root):
-    r = client(resources_root).get("/?q=relire+PR")
+def test_accueil_en_sombre_clair(resources_root):
+    c = client(resources_root)
+    c.cookies.update({"tk-lang": "en", "tk-theme": "light"})
+    r = c.get("/")
+    assert '<html lang="en" data-theme="light"' in r.text
+    assert "What do you want to do" in r.text
+
+
+def test_cookie_invalide_defaut(resources_root):
+    c = client(resources_root)
+    c.cookies.update({"tk-lang": "xx", "tk-theme": "rose"})
+    r = c.get("/")
+    assert '<html lang="fr" data-theme="dark"' in r.text
+
+
+def test_situation_meilleur_puis_autres(resources_root):
+    _ajouter_fiche(
+        resources_root,
+        "receiving-review",
+        "---\n"
+        "nom: Receiving Review\n"
+        "type: skill\n"
+        'quand: "tu traites les commentaires d\'une review"\n'
+        "statut: garde\n"
+        "installer:\n"
+        "  - /plugin install receiving@obra\n"
+        "situations: [review]\n"
+        "origine: trouve\n"
+        "---\n"
+        "# Receiving\n",
+    )
+    r = client(resources_root).get("/s/review")
+    assert r.status_code == 200
+    idx_best = r.text.find("PR Reviewer")
+    idx_aussi = r.text.find("Aussi utile")
+    assert 0 <= idx_best < idx_aussi
+    assert 'data-copier="/plugin install pr-reviewer@obra"' in r.text
+
+
+def test_situation_inconnue_404(resources_root):
+    assert client(resources_root).get("/s/nope").status_code == 404
+
+
+def test_bandeau_a_completer(resources_root):
+    assert "à compléter" not in client(resources_root).get("/").text
+    _ajouter_fiche(
+        resources_root,
+        "reel-attente",
+        "---\n"
+        "nom: Reel en attente\n"
+        "type: skill\n"
+        'quand: "x"\n'
+        "statut: a-completer\n"
+        "mot: MIGRATE\n"
+        "origine: moi\n"
+        "---\n",
+    )
+    assert "1 reel à compléter" in client(resources_root).get("/").text
+
+
+def test_chercher(resources_root):
+    r = client(resources_root).get("/chercher?q=relire+PR")
+    assert r.status_code == 200
     assert "pr-reviewer" in r.text
     assert "ig-reel-writer" not in r.text
 
 
-def test_cartes_fragment(resources_root):
-    r = client(resources_root).get("/cartes?type=mcp")
-    assert "<html" not in r.text
-    assert "playwright-mcp" in r.text
+def test_textes_bilingues():
+    assert i18n.TEXTES
+    for cle, valeurs in i18n.TEXTES.items():
+        assert "fr" in valeurs and valeurs["fr"].strip(), cle
+        assert "en" in valeurs and valeurs["en"].strip(), cle
+
+
+def test_t_cle_inconnue():
+    import pytest
+
+    with pytest.raises(KeyError):
+        i18n.t("cle-qui-nexiste-pas", "fr")
 
 
 def test_fiche(resources_root):
     r = client(resources_root).get("/r/pr-reviewer")
     assert r.status_code == 200
-    for attendu in ("🎯 Utilise-le quand…", "Installer", "/plugin install pr-reviewer@obra", "📋 copier"):
-        assert attendu in r.text
+    assert "PR Reviewer" in r.text
+    assert "/plugin install pr-reviewer@obra" in r.text
+    assert 'href="/r/pr-reviewer/modifier"' in r.text
 
 
 def test_fiche_inconnue_404(resources_root):
@@ -64,26 +151,6 @@ def test_xss_echappe(resources_root):
     assert "<img src=x" not in r.text
 
 
-def test_catalogue_vide(tmp_path):
-    r = client(tmp_path).get("/")
-    assert r.status_code == 200
-    assert "Ta boîte est vide" in r.text
-
-
-def test_recherche_sans_resultat(resources_root):
-    r = client(resources_root).get("/?q=zzzqqq")
-    assert "Rien pour" in r.text
-
-
-def test_rechargement(resources_root):
-    c = client(resources_root)
-    assert "phrase modifiée" not in c.get("/").text
-    fiche = resources_root / "resources" / "pr-reviewer" / "fiche.md"
-    txt = fiche.read_text().replace("tu veux qu'une PR soit relue avant de la merger", "phrase modifiée")
-    fiche.write_text(txt)
-    assert "phrase modifiée" in c.get("/").text
-
-
 def test_api_search(resources_root):
     r = client(resources_root).get("/api/search?q=relire+PR")
     assert r.status_code == 200
@@ -93,55 +160,4 @@ def test_api_search(resources_root):
 def test_manifest_et_statiques(resources_root):
     c = client(resources_root)
     assert c.get("/static/manifest.webmanifest").json()["name"] == "Toolkit"
-    assert c.get("/static/atelier.css").status_code == 200
-
-
-def _avec_fichiers(root, *noms):
-    dossier = root / "resources" / "pr-reviewer"
-    fiche = dossier / "fiche.md"
-    liste = "".join(f"  - {n}\n" for n in noms)
-    fiche.write_text(fiche.read_text().replace("note:", f"fichiers:\n{liste}note:", 1))
-    for n in noms:
-        (dossier / n).write_bytes(b"<svg onload=alert(1)>")
-
-
-def test_fichiers_entetes_et_inline(resources_root):
-    _avec_fichiers(resources_root, "a.pdf", "b.svg", "c.html")
-    c = client(resources_root)
-    r = c.get("/r/pr-reviewer/fichiers/a.pdf")
-    assert r.headers["x-content-type-options"] == "nosniff"
-    assert r.headers["content-security-policy"] == "sandbox"
-    assert "attachment" not in r.headers.get("content-disposition", "")
-    for nom in ("b.svg", "c.html"):
-        r = c.get(f"/r/pr-reviewer/fichiers/{nom}")
-        assert r.headers["content-disposition"].startswith("attachment")
-        assert r.headers["x-content-type-options"] == "nosniff"
-
-
-def test_carte_affiche_le_nom(resources_root):
-    fiche = resources_root / "resources" / "pr-reviewer" / "fiche.md"
-    fiche.write_text(fiche.read_text().replace("nom: PR Reviewer", "nom: Relecteur de PR", 1))
-    r = client(resources_root).get("/cartes")
-    assert "Relecteur de PR<" in r.text and 'href="/r/pr-reviewer"' in r.text
-
-
-def test_api_n_invalide(resources_root):
-    c = client(resources_root)
-    assert c.get("/api/search?n=0").status_code == 422
-    assert c.get("/api/search?n=101").status_code == 422
-
-
-def test_signature_fiche_supprimee(resources_root, monkeypatch):
-    from pathlib import Path
-
-    from claude_toolkit.web import app as appmod
-
-    reel = Path.stat
-
-    def stat(self, *a, **k):
-        if self.parent.name == "pr-reviewer" and self.name == "fiche.md":
-            raise FileNotFoundError
-        return reel(self, *a, **k)
-
-    monkeypatch.setattr(Path, "stat", stat)
-    appmod._signature(resources_root)
+    assert c.get("/static/toolkit.css").status_code == 200

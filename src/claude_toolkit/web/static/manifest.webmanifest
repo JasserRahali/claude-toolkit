@@ -3,7 +3,7 @@
   "short_name": "Toolkit",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4efe6",
-  "theme_color": "#2b2420",
+  "background_color": "#0b0b10",
+  "theme_color": "#0b0b10",
   "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
 }

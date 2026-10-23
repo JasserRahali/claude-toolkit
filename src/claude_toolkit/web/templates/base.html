@@ -1,24 +1,20 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ lang }}" data-theme="{{ theme }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titre %}Toolkit{% endblock %}</title>
-<meta name="theme-color" content="#2b2420">
+<meta name="theme-color" content="#0b0b10">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon.svg">
-<script>document.documentElement.className="js"</script>
-<link rel="stylesheet" href="/static/atelier.css">
+<link rel="stylesheet" href="/static/toolkit.css">
 </head>
 <body>
-<header class="entete">
-  <a class="titre" href="/">🧰 La boîte à outils de Jasser</a>
-  <nav class="onglets"><a class="onglet on" href="/">🧰 Ma boîte</a></nav>
-</header>
-<main class="page">
+<div id="app">
 {% block contenu %}{% endblock %}
-</main>
-<script src="/static/app.js" defer></script>
+</div>
+{% block nav %}{% endblock %}
+<script src="/static/toolkit.js" defer></script>
 </body>
 </html>
