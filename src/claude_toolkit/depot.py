@@ -33,23 +33,48 @@ class Depot:
     def _git(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(["git", *args], cwd=self.root, timeout=30, capture_output=True)
 
+    def _abandonner_rebase_bloque(self) -> None:
+        """Après un pull en échec, détecte un rebase resté en cours (conflit) et l'abandonne."""
+        try:
+            for nom in ("rebase-merge", "rebase-apply"):
+                resultat = self._git("rev-parse", "--git-path", nom)
+                if resultat.returncode != 0:
+                    continue
+                chemin = self.root / resultat.stdout.decode(errors="replace").strip()
+                if chemin.exists():
+                    _logger.warning("rebase bloqué détecté après un pull en échec, abandon (git rebase --abort)")
+                    self._git("rebase", "--abort")
+                    return
+        except Exception:
+            _logger.exception("échec de l'abandon du rebase bloqué")
+
     def _pull(self) -> None:
         try:
             resultat = self._git("pull", "--rebase", "--autostash")
             if resultat.returncode != 0:
                 _logger.error("git pull a échoué : %s", resultat.stderr.decode(errors="replace"))
+                self._abandonner_rebase_bloque()
         except Exception:
             _logger.exception("échec du git pull")
+            self._abandonner_rebase_bloque()
 
     def rafraichir(self) -> None:
-        """Pull le dépôt si actif et si le dernier pull date de plus de intervalle_pull secondes."""
+        """Pull le dépôt si actif et si le dernier pull date de plus de intervalle_pull secondes.
+
+        N'attend pas le verrou : si un enregistrement est en cours, ce rafraîchissement est ignoré.
+        """
         if not self.actif:
             return
         maintenant = time.monotonic()
         if self._dernier_pull is not None and maintenant - self._dernier_pull < self.intervalle_pull:
             return
-        self._pull()
-        self._dernier_pull = maintenant
+        if not self._verrou.acquire(blocking=False):
+            return
+        try:
+            self._pull()
+            self._dernier_pull = maintenant
+        finally:
+            self._verrou.release()
 
     def enregistrer(self, chemins: list[Path], message: str) -> str | None:
         """Ajoute, committe et pousse les chemins donnés. Renvoie None si poussé, sinon un message d'attente."""
@@ -57,9 +82,13 @@ class Depot:
             return None
         with self._verrou:
             self._pull()
-            self._git("add", "--", *(str(c) for c in chemins))
-            self._git("commit", "-m", f"{message}\n\n{TRAILER}")
-            resultat_push = self._git("push")
+            try:
+                self._git("add", "--", *(str(c) for c in chemins))
+                self._git("commit", "-m", f"{message}\n\n{TRAILER}")
+                resultat_push = self._git("push")
+            except Exception:
+                _logger.exception("échec de l'enregistrement git (add/commit/push)")
+                return MESSAGE_NON_ENVOYE
             if resultat_push.returncode == 0:
                 return None
             _logger.error("git push a échoué : %s", resultat_push.stderr.decode(errors="replace"))

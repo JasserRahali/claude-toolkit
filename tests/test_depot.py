@@ -101,6 +101,85 @@ def test_depot_push_echoue_puis_rattrape(remote_et_clone: tuple[Path, Path]) -> 
     assert "ajoute b" in log_remote
 
 
+def test_enregistrer_tolere_exception_git(remote_et_clone: tuple[Path, Path]) -> None:
+    """Une exception (timeout) pendant add/commit/push ne doit jamais s'échapper de enregistrer()."""
+    remote, clone = remote_et_clone
+    dossier = clone / "resources" / "x"
+    dossier.mkdir(parents=True)
+    fiche = dossier / "fiche.md"
+    fiche.write_text("contenu\n", encoding="utf-8")
+    depot = Depot(clone, actif=True)
+
+    git_origine = depot._git
+
+    def _git_qui_timeout(*args: str):
+        if args and args[0] == "commit":
+            raise subprocess.TimeoutExpired(cmd=["git", *args], timeout=30)
+        return git_origine(*args)
+
+    depot._git = _git_qui_timeout  # type: ignore[method-assign]
+
+    resultat = depot.enregistrer([Path("resources/x/fiche.md")], "ajoute x")
+
+    assert resultat == MESSAGE_NON_ENVOYE
+    assert fiche.exists()  # le fichier reste sur disque, rien n'est perdu
+    assert "ajoute x" not in _log_messages(remote)
+
+
+def test_rafraichir_ignore_si_verrou_pris(remote_et_clone: tuple[Path, Path]) -> None:
+    """rafraichir() ne doit jamais bloquer ni tirer si un enregistrer() tient déjà le verrou."""
+    remote, clone = remote_et_clone
+    depot = Depot(clone, actif=True, intervalle_pull=0)
+    appels: list[int] = []
+    pull_origine = depot._pull
+
+    def _pull_trace() -> None:
+        appels.append(1)
+        pull_origine()
+
+    depot._pull = _pull_trace  # type: ignore[method-assign]
+
+    assert depot._verrou.acquire(blocking=False)
+    try:
+        depot.rafraichir()
+    finally:
+        depot._verrou.release()
+
+    assert appels == []
+
+
+def test_rebase_bloque_est_abandonne(remote_et_clone: tuple[Path, Path]) -> None:
+    """Un rebase laissé en cours par un pull en conflit est abandonné, et le dépôt reste utilisable."""
+    remote, clone = remote_et_clone
+    autre_clone = clone.parent / "autre-clone"
+    _git(clone.parent, "clone", str(remote), str(autre_clone))
+    _configurer_identite(autre_clone)
+
+    # Même fichier ajouté avec un contenu différent des deux côtés : conflit "add/add" au rebase.
+    (clone / "conflit.md").write_text("local\n", encoding="utf-8")
+    _git(clone, "add", "--", "conflit.md")
+    _git(clone, "commit", "-m", "clone : conflit")
+
+    (autre_clone / "conflit.md").write_text("distant\n", encoding="utf-8")
+    _git(autre_clone, "add", "--", "conflit.md")
+    _git(autre_clone, "commit", "-m", "autre-clone : conflit")
+    _git(autre_clone, "push", "origin", "main")
+
+    depot = Depot(clone, actif=True, intervalle_pull=0)
+    depot.rafraichir()  # le pull --rebase entre en conflit et s'arrête en plein rebase
+
+    assert not (clone / ".git" / "rebase-merge").exists()
+    assert not (clone / ".git" / "rebase-apply").exists()
+
+    dossier_c = clone / "resources" / "c"
+    dossier_c.mkdir(parents=True)
+    (dossier_c / "fiche.md").write_text("c\n", encoding="utf-8")
+
+    depot.enregistrer([Path("resources/c/fiche.md")], "ajoute c")
+
+    assert "ajoute c" in _log_messages(clone)
+
+
 def test_rafraichir_respecte_intervalle(remote_et_clone: tuple[Path, Path]) -> None:
     remote, clone = remote_et_clone
     autre_clone = clone.parent / "autre-clone"
