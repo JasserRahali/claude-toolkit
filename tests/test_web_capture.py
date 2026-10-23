@@ -113,6 +113,24 @@ def test_raccourci(resources_root):
     assert "/ajouter?texte=" in r.text
 
 
+def test_modifier_id_inconnu_404(resources_root):
+    assert client(resources_root).get("/r/nexiste-pas/modifier").status_code == 404
+
+
+def test_completer_id_inconnu_404(resources_root):
+    r = client(resources_root).get("/r/nexiste-pas/completer?url=https://github.com/o/r")
+    assert r.status_code == 404
+
+
+def test_ranger_pdf_temp_malveillant_422(resources_root, tmp_path):
+    c = client(resources_root, data_dir=tmp_path / "data")
+    r = c.post(
+        "/ranger",
+        data={"nom": "Vol", "situations": ["debug"], "source_type": "pdf", "pdf_temp": "../../x.pdf"},
+    )
+    assert r.status_code == 422
+
+
 def test_depot_appele(resources_root, tmp_path):
     class FauxDepot:
         def __init__(self):

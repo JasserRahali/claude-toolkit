@@ -131,9 +131,9 @@ ul.o-why { margin-top: 8px; padding-left: 20px; font-size: 15px; line-height: 1.
 .ap-nom { font-weight: 750; font-size: 18px; word-break: break-word; }
 .ap-meta { color: var(--muted); font-size: 14px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ap-msg { margin-top: 8px; font-size: 13px; color: var(--warn-fg); }
-.chips { display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.chips::-webkit-scrollbar { display: none; }
-.chip { display: flex; align-items: center; gap: 8px; padding: 12px 14px; min-height: 48px; flex-shrink: 0; border-radius: 99px; background: var(--card); border: var(--border); cursor: pointer; font-weight: 650; font-size: 15px; white-space: nowrap; transition: border-color .15s, background .15s; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 12px 14px; min-height: 48px; border-radius: 99px; background: var(--card); border: var(--border); cursor: pointer; font-weight: 650; font-size: 15px; min-width: 0; transition: border-color .15s, background .15s; }
+.chip .chip-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip input { position: absolute; opacity: 0; width: 0; height: 0; }
 .chip .chip-e { font-size: 20px; }
 .chip:has(input:checked) { background: var(--chip); border: 1px solid var(--accent); color: var(--chip-fg); }

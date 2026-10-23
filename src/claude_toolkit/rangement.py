@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 from dataclasses import dataclass, field
 from datetime import date
@@ -10,6 +11,7 @@ from pathlib import Path
 from claude_toolkit.fiche import (
     Fiche,
     FicheError,
+    ID_RE,
     Source,
     load_fiche,
     render_fiche,
@@ -18,6 +20,9 @@ from claude_toolkit.fiche import (
 )
 from claude_toolkit.extraction.liens import normaliser_url
 from claude_toolkit.situations import charger_situations
+
+# Un PDF temporaire est nommé « <uuid4.hex>.pdf » (voir web/app.py) : 32 caractères hexadécimaux.
+PDF_TEMP_RE = re.compile(r"[0-9a-f]{32}\.pdf")
 
 
 @dataclass
@@ -61,15 +66,23 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     if not f.situations:
         raise FicheError("Choisis au moins une situation")
 
+    if f.pdf_temp:
+        tmp = (data_dir / "tmp").resolve()
+        if not PDF_TEMP_RE.fullmatch(f.pdf_temp) or (tmp / f.pdf_temp).resolve().parent != tmp:
+            raise FicheError("fichier temporaire invalide")
+
     titres = {s.id: s.titre.get("fr", "") for s in charger_situations(root)}
 
     existante: Fiche | None = None
     if f.id_existant:
+        if not ID_RE.match(f.id_existant) or not (root / "resources" / f.id_existant / "fiche.md").is_file():
+            raise FicheError(f"fiche « {f.id_existant} » introuvable")
         id = f.id_existant
         existante = load_fiche(root / "resources" / id)
     else:
         id = id_libre(root, f.nom)
 
+    nom_resolu = f.nom.strip() or (existante.nom if existante else "")
     quand = f.quand.strip() or titres.get(f.situations[0], "")
 
     if f.lien_par_dm:
@@ -101,13 +114,13 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     fichiers = list(existante.fichiers) if existante else []
     pdf_cible_nom = ""
     if f.pdf_temp:
-        pdf_cible_nom = f"{slug(f.nom)}.pdf"
+        pdf_cible_nom = f"{slug(nom_resolu) or id}.pdf"
         if pdf_cible_nom not in fichiers:
             fichiers.append(pdf_cible_nom)
 
     fiche = Fiche(
         id=id,
-        nom=f.nom.strip() or (existante.nom if existante else ""),
+        nom=nom_resolu,
         type=(f.type or "").strip() or (existante.type if existante else "outil"),
         quand=quand,
         statut=statut,

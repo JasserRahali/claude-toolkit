@@ -251,15 +251,15 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
     async def ajouter_post(request: Request):
         cat = catalogue()
         form = await request.form()
+        tmp = data_tmp()
+        tmp.mkdir(parents=True, exist_ok=True)
+        _nettoyer_tmp(tmp)
         pdf = form.get("pdf")
         if pdf is not None and getattr(pdf, "filename", ""):
             data = await pdf.read()
             if len(data) > MAX_PDF:
                 ctx = contexte(request, cat) | {"erreur": i18n.t("pdfGros", _lang(request))}
                 return templates.TemplateResponse(request, "ajouter.html", ctx, status_code=413)
-            tmp = data_tmp()
-            tmp.mkdir(parents=True, exist_ok=True)
-            _nettoyer_tmp(tmp)
             nom_tmp = f"{uuid.uuid4().hex}.pdf"
             (tmp / nom_tmp).write_bytes(data)
             try:
