@@ -96,3 +96,47 @@ def test_slug():
 
     assert slug("Café Crème") == "cafe-creme"
     assert slug("  --Hello__World!! ") == "hello-world"
+
+
+def test_champs_v2_aller_retour():
+    texte = (
+        "---\nnom: A\ntype: skill\nquand: x\nstatut: garde\n"
+        "situations: [debug]\nmeilleur: [debug]\ncomment: \"Dis : « debug »\"\n---\n"
+    )
+    f = parse_fiche(texte, "a")
+    assert f.situations == ["debug"]
+    assert f.meilleur == ["debug"]
+    assert f.comment == "Dis : « debug »"
+    f2 = parse_fiche(render_fiche(f), "a")
+    assert f2 == f
+
+    sans = parse_fiche("---\nnom: A\ntype: skill\nquand: x\nstatut: garde\n---\n", "a")
+    assert sans.situations == []
+    assert sans.meilleur == []
+    assert sans.comment == ""
+    rendu = render_fiche(sans)
+    assert "situations" not in rendu
+    assert "meilleur" not in rendu
+    assert "comment" not in rendu
+    assert "mot" not in rendu
+
+
+def test_statut_a_completer_exige_mot():
+    f = parse_fiche("---\nnom: A\ntype: skill\nquand: x\nstatut: a-completer\n---\n", "a")
+    assert "« mot » obligatoire quand le statut est a-completer" in validate_fiche(f)
+
+
+def test_meilleur_hors_situations():
+    f = parse_fiche(
+        "---\nnom: A\ntype: skill\nquand: x\nstatut: garde\nsituations: [debug]\nmeilleur: [review]\n---\n",
+        "a",
+    )
+    assert "meilleur « review » absent de situations" in validate_fiche(f)
+
+
+def test_situation_pas_kebab():
+    f = parse_fiche(
+        '---\nnom: A\ntype: skill\nquand: x\nstatut: garde\nsituations: ["Debug"]\n---\n',
+        "a",
+    )
+    assert "situation « Debug » invalide : kebab-case minuscule" in validate_fiche(f)

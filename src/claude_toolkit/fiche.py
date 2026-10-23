@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 TYPES = ("skill", "agent", "plugin", "mcp", "hook", "commande", "prompt", "tuto", "article", "outil")
-STATUTS = ("a-tester", "garde", "ecarte")
+STATUTS = ("a-tester", "garde", "ecarte", "a-completer")
 ORIGINES = ("trouve", "moi")
 SOURCE_TYPES = ("reel", "github", "pdf", "article", "youtube", "autre")
 
@@ -42,6 +42,10 @@ class Fiche:
     fait: list[str] = field(default_factory=list)
     installer: list[str] = field(default_factory=list)
     domaines: list[str] = field(default_factory=list)
+    situations: list[str] = field(default_factory=list)
+    meilleur: list[str] = field(default_factory=list)
+    comment: str = ""
+    mot: str = ""
     favori: bool = False
     origine: str = "trouve"
     source: list[Source] = field(default_factory=list)
@@ -115,6 +119,10 @@ def parse_fiche(text: str, id: str) -> Fiche:
             fait=_liste(data.get("fait"), "fait"),
             installer=_liste(data.get("installer"), "installer"),
             domaines=_liste(data.get("domaines"), "domaines"),
+            situations=_liste(data.get("situations"), "situations"),
+            meilleur=_liste(data.get("meilleur"), "meilleur"),
+            comment=str(data.get("comment", "") or ""),
+            mot=str(data.get("mot", "") or ""),
             favori=_bool(data.get("favori")),
             origine=_str(data.get("origine", "trouve")),
             source=sources,
@@ -151,6 +159,14 @@ def validate_fiche(f: Fiche) -> list[str]:
     for d in f.domaines:
         if not KEBAB_RE.match(d):
             erreurs.append(f"domaine « {d} » invalide : kebab-case minuscule")
+    for s in f.situations:
+        if not KEBAB_RE.match(s):
+            erreurs.append(f"situation « {s} » invalide : kebab-case minuscule")
+    for m in f.meilleur:
+        if m not in f.situations:
+            erreurs.append(f"meilleur « {m} » absent de situations")
+    if f.statut == "a-completer" and not f.mot.strip():
+        erreurs.append("« mot » obligatoire quand le statut est a-completer")
     for s in f.source:
         if not s.url.strip():
             erreurs.append("source sans url")
@@ -167,6 +183,14 @@ def render_fiche(f: Fiche) -> str:
         data["installer"] = f.installer
     if f.domaines:
         data["domaines"] = f.domaines
+    if f.situations:
+        data["situations"] = f.situations
+    if f.meilleur:
+        data["meilleur"] = f.meilleur
+    if f.comment:
+        data["comment"] = f.comment
+    if f.mot:
+        data["mot"] = f.mot
     data["favori"] = f.favori
     data["origine"] = f.origine
     if f.source:

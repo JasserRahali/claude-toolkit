@@ -27,4 +27,12 @@ Retrouve dans les fiches de la toolkit (`resources/<id>/fiche.md`) ce que l'util
 
 ## À venir
 
-`/toolkit trier` (trier l'inbox) et `/toolkit new` (générer une ressource) arriveront dans les plans suivants. Si l'utilisateur les demande, dire qu'ils ne sont pas encore disponibles.
+`/toolkit new` (générer une ressource) arrivera dans un plan suivant. Si l'utilisateur le demande, dire que ce
+n'est pas encore disponible.
+
+## Ajouter une ressource
+
+Pas de tri ni de commande côté agent : l'utilisateur range lui-même depuis le site (`toolkit serve`, hébergé en
+continu sur `toolkit.jasser.fr`). En un geste depuis son téléphone : raccourci iOS **« → Toolkit »** (recette sur
+`/raccourci`) pour un lien, dépôt de fichier dans l'onglet **➕** pour un PDF. Si l'utilisateur demande comment
+ajouter quelque chose, le rediriger vers le site plutôt que de proposer une action de l'agent.

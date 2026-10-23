@@ -8,6 +8,9 @@ domaines:
 - azure
 - foundry
 - agent
+situations:
+- review
+comment: 'Dis : « valide cet agent Microsoft Foundry »'
 favori: false
 origine: trouve
 source:

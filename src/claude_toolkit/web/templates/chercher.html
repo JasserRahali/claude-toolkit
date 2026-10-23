@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titre %}{{ t('chercherT') }} · Toolkit{% endblock %}
+{% block contenu %}
+<header class="top small">
+  <div class="bar"><a href="/" class="back">{{ t('back') }}</a>{{ m.switches(lang, theme) }}</div>
+  <form class="search" method="get" action="/chercher"><span>🔎</span><input name="q" value="{{ q }}" placeholder="{{ t('search') }}"></form>
+</header>
+<section class="list">
+  {% for o in fiches %}{{ m.carte(o, lang, t, False) }}{% endfor %}
+  {% if situations %}
+  <h2 class="h2">{{ t('chercherSituations') }}</h2>
+  {% for s in situations %}
+  <a class="outil" href="/s/{{ s.id }}">
+    <div class="o-head"><span class="o-nom">{{ s.emoji }} {{ s.titre[lang] }}</span></div>
+    <p class="o-why">{{ s.sous[lang] }}</p>
+  </a>
+  {% endfor %}
+  {% endif %}
+  {% if not fiches and not situations %}<p class="tip">{{ t('chercherVide') }}</p>{% endif %}
+</section>
+{% endblock %}
+{% block nav %}{{ m.nav('home', t) }}{% endblock %}

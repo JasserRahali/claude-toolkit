@@ -8,6 +8,9 @@ domaines:
 - instagram
 - planning
 - contenu
+situations:
+- insta
+comment: 'Dis : « planifie ma semaine Instagram »'
 favori: false
 origine: trouve
 source:

@@ -8,4 +8,6 @@
   le disque. Une fiche cassée est ignorée et signalée par `toolkit check`.
 - Pas d'IA côté serveur (site, VPS). L'IA n'intervient que sur le Mac, via les skills du plugin.
 - Aucun HTML venant d'une fiche n'est interprété. Ne jamais commiter de secret.
+- Hébergement en continu sur `toolkit.jasser.fr` (VPS, Docker, Cloudflare Access) : voir `deploy/README.md`. Le
+  conteneur commite et pousse sous l'identité git `Toolkit <rahali.jasser@gmail.com>`, pas celle de l'agent.
 - Réponses et textes d'interface en français.

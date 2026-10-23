@@ -4,10 +4,18 @@ type: skill
 quand: Use when executing implementation plans with independent tasks in the current
   session
 statut: garde
+fait:
+- Un agent code, un autre relit. Pour les gros plans.
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - plan
 - agents
 - implementation
+situations:
+- feature
+comment: 'Dis : « exécute le plan par sous-agents »'
 favori: false
 origine: trouve
 source:

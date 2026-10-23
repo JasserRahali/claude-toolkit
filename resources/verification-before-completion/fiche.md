@@ -5,10 +5,18 @@ quand: Use when about to claim work is complete, fixed, or passing, before commi
   or creating PRs - requires running verification commands and confirming output before
   making any success claims…
 statut: garde
+fait:
+- Prouve que ça marche avant de dire « c'est fini ».
+installer:
+- /plugin marketplace add obra/superpowers-marketplace
+- /plugin install superpowers@superpowers-marketplace
 domaines:
 - verification
 - tests
 - qualite
+situations:
+- review
+comment: Automatique
 favori: false
 origine: trouve
 source:

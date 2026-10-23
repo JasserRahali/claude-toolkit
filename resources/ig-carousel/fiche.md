@@ -8,6 +8,9 @@ domaines:
 - instagram
 - carrousel
 - contenu
+situations:
+- insta
+comment: 'Dis : « fais un carrousel sur … »'
 favori: false
 origine: trouve
 source:

@@ -8,6 +8,9 @@ domaines:
 - instagram
 - commentaire
 - engagement
+situations:
+- insta
+comment: 'Dis : « écris un commentaire pour ce post »'
 favori: false
 origine: trouve
 source:

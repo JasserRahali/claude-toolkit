@@ -1,0 +1,26 @@
+{% macro switches(lang, theme) %}
+<div class="switches">
+  <button class="sw" type="button" data-bascule="lang" aria-label="Language"><span class="{{ 'on' if lang == 'fr' else '' }}">FR</span><span class="{{ 'on' if lang == 'en' else '' }}">EN</span></button>
+  <button class="sw icon" type="button" data-bascule="theme" aria-label="Theme">{{ '☀️' if theme == 'dark' else '🌙' }}</button>
+</div>
+{% endmacro %}
+
+{% macro nav(actif, t) %}
+<nav class="nav">
+  <a href="/" class="nav-it {{ 'on' if actif == 'home' else '' }}"><span class="ico">🧰</span><span>{{ t('box') }}</span></a>
+  <a href="/ajouter" class="nav-add {{ 'on' if actif == 'add' else '' }}">＋</a>
+  <a href="/apprendre" class="nav-it {{ 'on' if actif == 'learn' else '' }}"><span class="ico">🎓</span><span>{{ t('learn') }}</span></a>
+</nav>
+{% endmacro %}
+
+{% macro carte(o, lang, t, best=False) %}
+<article class="outil {{ 'best' if best else '' }}">
+  {% if best %}<div class="best-lab">{{ t('best') }}</div>{% endif %}
+  <div class="o-head"><a class="o-nom" href="/r/{{ o.id }}">{{ o.nom }}</a><span class="badge b-{{ o.type }}">{{ o.type }}</span></div>
+  <p class="o-why">{{ o.fait[0] if o.fait else o.quand }}</p>
+  {% if o.comment %}<div class="o-use"><span class="o-use-lab">{{ t('how') }}</span>{{ o.comment }}</div>{% endif %}
+  {% for cmd in o.installer %}
+  <button class="copy" type="button" data-copier="{{ cmd }}" data-ok="{{ t('copied') }}"><code>{{ cmd }}</code><b>{{ t('copy') }}</b></button>
+  {% endfor %}
+</article>
+{% endmacro %}

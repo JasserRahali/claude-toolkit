@@ -7,6 +7,9 @@ fait:
   - Offre plusieurs accroches
   - Écrit le script parlé et le texte à l'écran
 domaines: [insta]
+situations: [insta]
+meilleur: [insta]
+comment: "Dis : « fais un reel sur … »"
 origine: moi
 ajoute_le: 2026-10-05
 ---

@@ -8,6 +8,9 @@ domaines:
 - instagram
 - recyclage
 - contenu
+situations:
+- insta
+comment: 'Dis : « recycle cette vidéo en reels »'
 favori: false
 origine: trouve
 source:

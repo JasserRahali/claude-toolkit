@@ -56,15 +56,27 @@ En mode non interactif (`-p`), l'agent doit avoir le droit d'exécuter `toolkit`
 | `toolkit show <id> [--json]` | affiche une fiche |
 | `toolkit check` | valide toutes les fiches (code 1 s'il y en a de cassées, avec leur chemin) |
 | `toolkit import-installed` | crée des fiches `garde` pour ce qui est déjà installé (`~/.claude`, `~/.copilot/installed-plugins`) |
-| `toolkit serve` | lance le site Atelier en local |
+| `toolkit serve [--host] [--port]` | lance le site en local (ou en conteneur, voir `deploy/`) |
 
-La racine est trouvée par `--root`, sinon `TOOLKIT_ROOT`, sinon en remontant jusqu'au dossier contenant `resources/`
-ou `.claude-plugin/plugin.json`.
+La racine est trouvée par `--root` (avant ou après la sous-commande), sinon `TOOLKIT_ROOT`, sinon en remontant
+jusqu'au dossier contenant `resources/` ou `.claude-plugin/plugin.json`. `toolkit serve` lit aussi `TOOLKIT_GIT=1`
+(synchro git des fiches, pull/commit/push automatiques) et `TOOLKIT_DATA` (dossier d'état runtime, par défaut
+`<root>/data`).
 
 ## Le site : `toolkit serve`
 
-Site « Atelier », mobile d'abord : onglet « 🧰 Ma boîte », barre « Je veux… », fiche détaillée avec « 🎯 Utilise-le
-quand… », « Ce que ça fait » et « Installer » (bouton « 📋 copier »). Il relit les fiches depuis le disque.
+Mobile d'abord, trois onglets en bas : **🧰 Ma boîte** (« Tu veux faire quoi ? », grille de situations, recherche),
+**➕ Ajouter** et **📚 Apprendre**. Une situation ouverte montre **⭐ le meilleur choix** puis les autres outils
+utiles, chacun avec « comment l'utiliser » et la commande à copier. Il relit les fiches depuis le disque.
+
+**Ajouter depuis le téléphone**, en un geste, sans terminal ni bot :
+- un lien (repo GitHub, reel, article, vidéo) : raccourci iOS **« → Toolkit »** dans la feuille de partage, voir
+  `/raccourci` sur le site (pas à pas) ;
+- un PDF : dépôt de fichier dans l'onglet **➕** ;
+- un lien reçu par DM (qu'on ne peut pas partager vers un raccourci) : la fiche est rangée en `a-completer` et
+  listée sur `/a-completer`, à compléter plus tard.
+
+Hébergé en continu sur `toolkit.jasser.fr` (VPS, Docker, Cloudflare Access) : voir `deploy/README.md`.
 
 ## Format d'une fiche
 
@@ -90,8 +102,9 @@ identique au nom du dossier.
 ## Feuille de route
 
 1. **Fondations** (livré) : fiches, recherche, site, CLI, plugin `/toolkit cherche`, import de l'existant.
-2. **Capture et tri** : inbox, extracteurs (GitHub, web, YouTube, PDF, image, texte, vidéo + Whisper), bot Telegram,
-   `/toolkit trier`.
-3. **Mise en ligne** : Docker, CI GHCR, `toolkit.jasser.fr` + Cloudflare Access, synchro repo ↔ VPS, sauvegardes.
+2. **Capture et rangement depuis le téléphone** (livré) : extraction de liens et PDF, pré-remplissage de fiche,
+   raccourci iOS, fiches `a-completer` pour les liens reçus par DM.
+3. **Mise en ligne** (livré) : Docker, CI GHCR, `toolkit.jasser.fr` + Cloudflare Access, synchro git des fiches
+   (voir `deploy/README.md`).
 4. **Générateur** : `toolkit new`, assistant web, vérifications, cibles Claude Code et Copilot CLI.
 5. **Tutos** : leçons interactives (Skill, Agent, Plugin, MCP, Hooks et commandes).

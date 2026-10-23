@@ -8,6 +8,9 @@ domaines:
 - instagram
 - message
 - prospection
+situations:
+- insta
+comment: 'Dis : « écris le DM à envoyer »'
 favori: false
 origine: trouve
 source:

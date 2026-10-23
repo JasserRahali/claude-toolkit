@@ -10,6 +10,9 @@ fait:
 installer:
   - /plugin install pr-reviewer@obra
 domaines: [java, code-review, github]
+situations: [review]
+meilleur: [review]
+comment: "Dis : « fais relire ma branche »"
 favori: true
 origine: trouve
 source:

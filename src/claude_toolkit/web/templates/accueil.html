@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block contenu %}
+<header class="top">
+  <div class="bar"><div class="hello">{{ t('hello') }}</div>{{ m.switches(lang, theme) }}</div>
+  <h1>{{ t('q') }}</h1>
+  <form class="search" method="get" action="/chercher"><span>🔎</span><input name="q" placeholder="{{ t('search') }}"></form>
+</header>
+{% if nb_a_completer %}
+<a class="banner" href="/a-completer">
+  <b>{{ nb_a_completer }} reel{{ 's' if nb_a_completer > 1 else '' }} {{ t('banner') }}</b>
+  <span>{{ t('bannerSub') }}</span>
+</a>
+{% endif %}
+<section class="grid">
+  {% for g in groupes %}
+  <a class="tuile" href="/s/{{ g.situation.id }}">
+    <span class="t-emoji">{{ g.situation.emoji }}</span>
+    <span class="t-titre">{{ g.situation.titre[lang] }}</span>
+    <span class="t-sous">{{ g.situation.sous[lang] }}</span>
+    <span class="t-nb">{{ g.nb }} {{ t('outil') if g.nb == 1 else t('outils') }}</span>
+  </a>
+  {% endfor %}
+</section>
+<p class="foot">{{ nb_outils }} {{ t('foot') }}</p>
+{% endblock %}
+{% block nav %}{{ m.nav('home', t) }}{% endblock %}
