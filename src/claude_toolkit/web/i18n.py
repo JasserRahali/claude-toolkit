@@ -9,7 +9,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "hello": {"fr": "Salut Jasser 👋", "en": "Hi Jasser 👋"},
     "q": {"fr": "Tu veux faire quoi\u00a0?", "en": "What do you want to do?"},
     "search": {"fr": "Ex. « relire ma PR », « reel »…", "en": "e.g. “review my PR”, “reel”…"},
-    "banner": {"fr": "reel à compléter", "en": "reel to complete"},
+    "banner": {"fr": "à compléter", "en": "to complete"},
     "bannerSub": {
         "fr": "Il manque le lien · Toucher pour l'ajouter",
         "en": "Link missing · Tap to add it",

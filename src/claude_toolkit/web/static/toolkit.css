@@ -111,6 +111,13 @@ textarea { width: 100%; min-height: 150px; padding: 16px; border-radius: var(--r
 .corps p { margin: 8px 0; }
 .corps code { font-family: var(--mono); background: var(--code-bg); color: var(--code-fg); padding: 1px 5px; border-radius: 6px; }
 .modif { padding: 4px 0 8px; }
-.o-nom { color: inherit; }
+.o-nom { color: inherit; display: inline-flex; align-items: center; min-height: 40px; }
 ul.o-why { margin-top: 8px; padding-left: 20px; font-size: 15px; line-height: 1.45; }
 .tuto .badge { background: var(--chip); color: var(--chip-fg); flex-shrink: 0; }
+
+/* Cibles tactiles >= 40px : zone de clic agrandie sans changer le visuel des pastilles. */
+.sw { position: relative; }
+.sw::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; min-width: 40px; min-height: 40px; }
+.copy { min-height: 44px; }
+.nav-it { min-height: 44px; justify-content: center; }
+.back { display: inline-flex; align-items: center; min-height: 40px; }
