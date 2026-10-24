@@ -25,7 +25,7 @@ def fiche(id, situations=None, meilleur=None, statut="garde", favori=False, mot=
 
 def test_charger_situations_ordre():
     situations = charger_situations(RACINE_PROJET)
-    assert [s.id for s in situations] == ["debug", "feature", "review", "mission", "insta", "creer", "comprendre"]
+    assert [s.id for s in situations] == ["debug", "feature", "review", "frontend-area", "mission", "insta", "creer", "comprendre"]
     feature = next(s for s in situations if s.id == "feature")
     assert feature.titre["en"] == "Build a feature"
 

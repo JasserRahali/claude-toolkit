@@ -7,8 +7,13 @@ quand: 'Claude Code skill: four-phase plan hardening (recon, interrogate, Codex 
 statut: a-tester
 installer:
 - /plugin marketplace add chaseai-yt/claudex-loop
+- /plugin install claudex-loop@claudex-loop
 situations:
 - feature
+comment: |-
+  Dis : « claudex this feature — plan and implement it »
+  /claudex-loop:claudex-loop
+  /claudex-loop:claudex-route  (choisir le bon modèle pour une tâche)
 favori: false
 origine: trouve
 source:

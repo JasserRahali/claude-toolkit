@@ -6,8 +6,14 @@ quand: Makes your AI agent think like the laziest senior dev in the room. The be
 statut: a-tester
 installer:
 - /plugin marketplace add DietrichGebert/ponytail
+- /plugin install ponytail@ponytail
 situations:
 - feature
+comment: |-
+  Actif à chaque session, rien à dire.
+  /ponytail-review   (relire le diff comme un senior)
+  /ponytail-audit    (tout le repo, le plus important d'abord)
+  /ponytail-help
 favori: false
 origine: trouve
 source:

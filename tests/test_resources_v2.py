@@ -11,6 +11,7 @@ TABLE_MEILLEUR = {
     "debug": "systematic-debugging",
     "feature": "brainstorming",
     "review": "requesting-code-review",
+    "frontend-area": "npxskillui",
     "mission": "mission-match",
     "insta": "ig-reel",
     "creer": "writing-skills",

@@ -7,9 +7,15 @@ installer:
 - npm install -g skillui
 situations:
 - frontend-area
-comment: '# 1. Extract a design system from any URL skillui --url https://notion.so  #
-  2. Open the output folder in Claude Code cd notion-design && claude  # 3. Ask Claude
-  to build your UI "Build me a landing page that matches this design system'
+meilleur:
+- frontend-area
+comment: |-
+  # 1. Extraire le design system d'une URL
+  skillui --url https://notion.so
+  # 2. Ouvrir le dossier généré dans Claude Code
+  cd notion-design && claude
+  # 3. Demander l'interface
+  "Build me a landing page that matches this design system"
 favori: false
 origine: trouve
 source:
