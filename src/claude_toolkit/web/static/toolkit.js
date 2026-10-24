@@ -85,7 +85,7 @@
       return;
     }
 
-    if (card && modeSelection() && !e.target.closest(".carte-del,.fav-f,.copy,.copy-all")) {
+    if (card && modeSelection() && !e.target.closest(".carte-del,.fav-f,.copy,.copy-all,.c-cmds")) {
       var boite = card.querySelector(".c-sel input");
       if (boite && !e.target.closest(".c-sel")) {
         e.preventDefault();
@@ -95,7 +95,7 @@
       return;
     }
 
-    if (card && !e.target.closest("a,button,input,form,label,textarea")) {
+    if (card && !e.target.closest("a,button,input,form,label,textarea,summary")) {
       var lien = card.querySelector(".c-nom");
       if (e.metaKey || e.ctrlKey) window.open(card.dataset.cardHref, "_blank");
       else if (lien) lien.click();
@@ -146,7 +146,7 @@
       return;
     }
     if (form.dataset.busy !== undefined) {
-      var bouton = form.querySelector('button[type="submit"]');
+      var bouton = (e.submitter && e.submitter.matches(".btn")) ? e.submitter : form.querySelector("[data-principal]") || form.querySelector('button[type="submit"]');
       if (bouton && !bouton.classList.contains("busy")) {
         var label = bouton.querySelector("span");
         bouton.classList.add("busy");
@@ -276,7 +276,8 @@
       requete = new AbortController();
       live.classList.add("busy");
       cible.setAttribute("aria-busy", "true");
-      var url = "/chercher?q=" + encodeURIComponent(q);
+      var dom = live.querySelector('input[name="domaine"]');
+      var url = "/chercher?q=" + encodeURIComponent(q) + (dom && dom.value ? "&domaine=" + encodeURIComponent(dom.value) : "");
       fetch(url, {signal: requete.signal, headers: {"Accept": "text/html"}})
         .then(function (r) { return r.text(); })
         .then(function (html) {
@@ -284,7 +285,7 @@
           var neuf = doc.getElementById("resultats");
           if (!neuf) return;
           cible.innerHTML = neuf.innerHTML;
-          history.replaceState(null, "", q ? url : "/chercher");
+          history.replaceState(null, "", q || (dom && dom.value) ? url : "/chercher");
           var compte = cible.querySelector(".count");
           if (compte) annoncer(compte.textContent);
         })
@@ -689,6 +690,146 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-palette]")) ouvrirPalette();
   });
+
+  // ── Fiche : documentation longue repliée ; formulaire : compteur de caractères ──
+  document.querySelectorAll("[data-repli]").forEach(function (panel) {
+    var corps = panel.querySelector(".corps");
+    var bouton = panel.querySelector(".doc-plus");
+    if (!corps || !bouton || corps.scrollHeight < 640) return;
+    panel.classList.add("replie");
+    bouton.hidden = false;
+    bouton.addEventListener("click", function () {
+      var ouvert = !panel.classList.toggle("replie");
+      bouton.setAttribute("aria-expanded", String(ouvert));
+      bouton.querySelector("span").textContent = ouvert ? bouton.dataset.moins : bouton.dataset.plus;
+      if (!ouvert) panel.scrollIntoView({ block: "start", behavior: reduit.matches ? "auto" : "smooth" });
+    });
+  });
+  document.querySelectorAll("[data-compteur]").forEach(function (zone) {
+    var sortie = zone.parentNode.querySelector("[data-compteur-sortie]");
+    var max = Number(zone.getAttribute("maxlength"));
+    if (!sortie || !max) return;
+    function maj() { sortie.textContent = zone.value.length + " / " + max; }
+    zone.addEventListener("input", maj);
+    maj();
+  });
+
+  // ── Formulaire de rangement ──
+  var formRanger = document.querySelector("form.ranger");
+  if (formRanger) {
+    // Points de « Ce que ça fait » : compteur et limite avant l'envoi.
+    formRanger.querySelectorAll("[data-lignes-max]").forEach(function (zone) {
+      var max = Number(zone.dataset.lignesMax);
+      var sortie = zone.parentNode.querySelector("[data-lignes-sortie]");
+      function maj() {
+        var n = zone.value.split("\n").filter(function (l) { return l.trim(); }).length;
+        if (sortie) { sortie.textContent = n + " / " + max; sortie.classList.toggle("trop", n > max); }
+        zone.setCustomValidity(n > max ? zone.dataset.lignesMsg : "");
+        zone.setAttribute("aria-invalid", n > max ? "true" : "false");
+      }
+      zone.addEventListener("input", maj);
+      maj();
+    });
+
+    // « Le meilleur pour … » nomme la première situation cochée.
+    var meilleur = formRanger.querySelector("[data-meilleur-sit]");
+    var majMeilleur = function () {
+      if (!meilleur) return;
+      var premiere = formRanger.querySelector('input[name="situations"]:checked');
+      meilleur.textContent = premiere ? premiere.dataset.titre : meilleur.dataset.vide;
+    };
+    formRanger.addEventListener("change", function (e) {
+      if (e.target.name === "situations") majMeilleur();
+    });
+
+    // Nom modifié : on revérifie les doublons sans recharger la page.
+    var champNom = formRanger.querySelector("[data-doublon-nom]");
+    var zoneDoublons = formRanger.querySelector("[data-doublons]");
+    var idExistant = formRanger.querySelector('input[name="id_existant"]');
+    var champUrl = formRanger.querySelector("[data-doublon-url]");
+    var apercuNom = formRanger.querySelector("[data-apercu-nom]");
+    if (champNom && zoneDoublons) {
+      var minuteurDoublon = null;
+      var requeteDoublon = null;
+      champNom.addEventListener("input", function () {
+        if (apercuNom) apercuNom.textContent = champNom.value.trim() || "—";
+        clearTimeout(minuteurDoublon);
+        minuteurDoublon = setTimeout(function () {
+          if (requeteDoublon) requeteDoublon.abort();
+          requeteDoublon = new AbortController();
+          var params = new URLSearchParams({nom: champNom.value, url: champUrl ? champUrl.value : "", id: idExistant ? idExistant.value : ""});
+          fetch(formRanger.dataset.doublonsUrl + "?" + params, {signal: requeteDoublon.signal})
+            .then(function (r) { return r.text(); })
+            .then(function (html) { zoneDoublons.innerHTML = html; })
+            .catch(function () {});
+        }, 350);
+      });
+    }
+
+    // Documentation : onglets Écrire / Aperçu (rendu par le serveur, sans HTML brut).
+    formRanger.querySelectorAll("[data-apercu]").forEach(function (bloc) {
+      var zone = bloc.querySelector("textarea");
+      var panneau = bloc.querySelector("[data-panneau-ecrire]") || zone;
+      var rendu = bloc.querySelector(".apercu-md");
+      bloc.querySelectorAll("[data-onglet]").forEach(function (onglet) {
+        onglet.addEventListener("click", function () {
+          var voir = onglet.dataset.onglet === "apercu";
+          bloc.querySelectorAll("[data-onglet]").forEach(function (o) { o.setAttribute("aria-selected", String(o === onglet)); });
+          panneau.hidden = voir;
+          rendu.hidden = !voir;
+          if (!voir) { zone.focus(); return; }
+          if (!zone.value.trim()) { rendu.innerHTML = "<p class=\"muted\">" + bloc.dataset.apercuVide + "</p>"; return; }
+          rendu.setAttribute("aria-busy", "true");
+          var corps = new FormData();
+          corps.append("corps", zone.value);
+          fetch(bloc.dataset.apercuUrl, {method: "POST", body: corps})
+            .then(function (r) { return r.text(); })
+            .then(function (html) { rendu.innerHTML = html; })
+            .catch(function () {})
+            .finally(function () { rendu.setAttribute("aria-busy", "false"); });
+        });
+      });
+    });
+
+    // Changements non enregistrés : on prévient avant de quitter la page.
+    var modifie = false;
+    var envoi = false;
+    formRanger.addEventListener("input", function () { modifie = true; });
+    formRanger.addEventListener("submit", function (e) {
+      var invalide = formRanger.querySelector("[data-lignes-max]:invalid");
+      if (invalide && !(e.submitter && e.submitter.name === "fusionner")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var details = invalide.closest("details");
+        if (details) details.open = true;
+        invalide.focus();
+        invalide.reportValidity();
+        return;
+      }
+      envoi = true;
+    }, true);
+    window.addEventListener("beforeunload", function (e) {
+      if (modifie && !envoi) { e.preventDefault(); e.returnValue = formRanger.dataset.garde; }
+    });
+
+    // Erreurs du serveur : on amène le regard sur le résumé.
+    var resume = formRanger.querySelector("[data-erreurs]");
+    if (resume) resume.focus({preventScroll: false});
+  }
+
+  // ── Ajouter : aperçu « squelette » pendant l'analyse du lien ──
+  var formAjout = document.querySelector("form.add");
+  if (formAjout) {
+    formAjout.addEventListener("submit", function () {
+      if (formAjout.querySelector(".squelette")) return;
+      var sq = document.createElement("div");
+      sq.className = "squelette";
+      sq.setAttribute("aria-hidden", "true");
+      sq.innerHTML = '<span class="sq-tile"></span><span class="sq-txt"><span class="sq-l l1"></span><span class="sq-l l2"></span><span class="sq-l l3"></span></span>';
+      formAjout.appendChild(sq);
+      annoncer(formAjout.dataset.analyse || formAjout.dataset.busy || "");
+    });
+  }
 
   // ── Hors ligne : réessayer ; application installable ──
   document.addEventListener("click", function (e) {

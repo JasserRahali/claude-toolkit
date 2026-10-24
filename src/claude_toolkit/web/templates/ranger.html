@@ -11,63 +11,94 @@
     <li class="actif" aria-current="step"><span class="flux-n">3</span><span>{{ t('fluxRanger') }}</span></li>
   </ol>
   {% endif %}
-  <h1>{{ t('rangeChoix') }}</h1>
+  <h1>{{ t('modifierT') if edition else t('rangeChoix') }}</h1>
 </header>
-<div class="narrow">
-<form class="ranger" method="post" action="/ranger" data-busy="{{ t('busy') }}">
+<div class="narrow page-form">
+<form class="ranger" method="post" action="/ranger" data-busy="{{ t('busy') }}" data-garde="{{ t('quitterSansEnregistrer') }}" data-doublons-url="/fragments/doublons" novalidate>
+ <div class="ranger-g">
   <section class="apercu tc-{{ m.teinte_type(f.type) }}">
     <span class="c-tile">{% if f.source_type %}{{ m.icone_source(f.source_type) }}{% else %}{{ m.ico(f.type) }}{% endif %}</span>
     <div class="ap-txt">
-      <div class="ap-nom">{{ f.nom or '—' }}</div>
+      <div class="ap-nom" data-apercu-nom>{{ f.nom or '—' }}</div>
       <div class="ap-meta">{{ f.quand }}{% if f.createur %} · {{ f.createur }}{% endif %}</div>
       {% if message %}<p class="ap-msg">{{ m.ico('alert') }}<span>{{ message }}</span></p>{% endif %}
     </div>
   </section>
 
+  <div data-doublons aria-live="polite">{% if doublons %}{% include "_doublons.html" %}{% endif %}</div>
+
   {% if erreurs %}
-  <ul class="erreurs" role="alert">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+  <div class="erreurs" role="alert" tabindex="-1" data-erreurs>
+    <b>{{ t('erreursResume') }}</b>
+    <ul>{% for e, ch in erreurs_liste %}<li>{% if ch %}<a href="#champ-{{ ch }}">{{ e }}</a>{% else %}{{ e }}{% endif %}</li>{% endfor %}</ul>
+  </div>
   {% endif %}
 
-  <fieldset class="chips">
+  <fieldset class="chips" id="champ-situations" {% if erreurs_champ.situations %}aria-invalid="true" aria-describedby="err-situations"{% endif %}>
     <legend class="sr-only">{{ t('rangeChoix') }}</legend>
     {% for s in situations %}
     <label class="chip tc-{{ s.id|teinte }} {{ 'suggere' if s.id in suggeres else '' }}">
-      <input type="checkbox" name="situations" value="{{ s.id }}" {{ 'checked' if s.id in f.situations else '' }}>
+      <input type="checkbox" name="situations" data-titre="{{ s.titre[lang] }}" value="{{ s.id }}" {{ 'checked' if s.id in f.situations else '' }}>
       <span class="chip-e" aria-hidden="true">{{ s.emoji }}</span><span class="chip-t">{{ s.titre[lang] }}</span>
       {% if s.id in suggeres %}<span class="chip-sug">{{ m.ico('sparkle') }}{{ t('suggere') }}</span>{% endif %}
       <span class="chip-ok">{{ m.ico('check') }}</span>
     </label>
     {% endfor %}
   </fieldset>
+  {% if erreurs_champ.situations %}<p class="err" id="err-situations">{{ erreurs_champ.situations }}</p>{% endif %}
+ </div>
 
-  <details class="acc">
-    <summary>{{ m.ico('edit') }}<span>{{ t('plusDetails') }}</span>{{ m.ico('chevdown', 'ic acc-chev') }}</summary>
+ <div class="ranger-d">
+  {% macro err_attr(champ) %}{% if erreurs_champ[champ] %} aria-invalid="true" aria-describedby="err-{{ champ }}"{% endif %}{% endmacro %}
+  {% macro err_msg(champ) %}{% if erreurs_champ[champ] %}<small class="err" id="err-{{ champ }}">{{ erreurs_champ[champ] }}</small>{% endif %}{% endmacro %}
+  <details class="acc" {{ 'open' if edition or erreurs else '' }}>
+    <summary>{{ m.ico('edit') }}<span>{{ t('sectionDetails') if edition else t('plusDetails') }}</span>{{ m.ico('chevdown', 'ic acc-chev') }}</summary>
     <div class="acc-body">
-      <label class="champ">{{ t('champNom') }}<input name="nom" value="{{ f.nom }}"></label>
-      <label class="champ">{{ t('champType') }}<input name="type" value="{{ f.type }}" list="types" autocomplete="off"></label>
-      <datalist id="types">{% for ty in TYPES %}<option value="{{ ty }}">{% endfor %}</datalist>
-      <label class="champ">{{ t('champComment') }}<input name="comment" value="{{ f.comment }}"></label>
-      <label class="champ">{{ t('champInstaller') }}<textarea name="installer">{{ f.installer | join('\n') }}</textarea></label>
-      <label class="chk"><input type="checkbox" name="meilleur" {{ 'checked' if f.meilleur else '' }}> {{ t('champMeilleur') }}</label>
+      <label class="champ">{{ t('champNom') }}<input id="champ-nom" name="nom" value="{{ f.nom }}" autocomplete="off" required data-doublon-nom{{ err_attr('nom') }}>{{ err_msg('nom') }}</label>
+      <input type="hidden" name="url" value="{{ f.url }}" data-doublon-url>
+      <fieldset class="types" id="champ-type"{{ err_attr('type') }}>
+        <legend class="champ-l">{{ t('champType') }}</legend>
+        {% set type_actif = f.type if f.type in TYPES else 'outil' %}
+        {% for ty in TYPES %}
+        <label class="type-c tc-{{ m.teinte_type(ty) }}"><input type="radio" name="type" value="{{ ty }}"{{ ' checked' if ty == type_actif else '' }}>{{ m.ico(ty) }}<span>{{ ty }}</span></label>
+        {% endfor %}
+        {{ err_msg('type') }}
+      </fieldset>
+      <label class="champ">{{ t('champQuand') }}<textarea id="champ-quand" name="quand" class="prose court" rows="2" maxlength="200" data-compteur{{ err_attr('quand') }}>{{ f.quand }}</textarea><small data-compteur-sortie aria-live="polite"></small>{{ err_msg('quand') }}</label>
+      <label class="champ">{{ t('champFait') }}<textarea id="champ-fait" name="fait" class="prose" rows="3" placeholder="- …" data-lignes-max="3" data-lignes-msg="{{ t('champFaitAide') }}"{{ err_attr('fait') }}>{{ (f.fait or []) | join('\n') }}</textarea><small><span>{{ t('champFaitAide') }}</span> <b data-lignes-sortie aria-live="polite"></b></small>{{ err_msg('fait') }}</label>
+      <label class="champ">{{ t('champComment') }}<textarea name="comment" class="code" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off">{{ f.comment }}</textarea><small>{{ t('champCommentAide') }}</small></label>
+      <label class="champ">{{ t('champInstaller') }}<textarea name="installer" class="code" spellcheck="false" autocapitalize="off" autocorrect="off">{{ f.installer | join('\n') }}</textarea></label>
+      <div class="champ" data-apercu data-apercu-url="/api/apercu" data-apercu-vide="{{ t('apercuVide') }}">
+        <div class="champ-tete">
+          <label for="champ-corps">{{ t('champCorps') }}</label>
+          <div class="onglets" role="tablist" aria-label="{{ t('champCorps') }}">
+            <button type="button" role="tab" aria-selected="true" aria-controls="panneau-corps" data-onglet="ecrire">{{ t('ecrire') }}</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="apercu-corps" data-onglet="apercu">{{ t('apercu') }}</button>
+          </div>
+        </div>
+        <div id="panneau-corps" role="tabpanel" data-panneau-ecrire><textarea id="champ-corps" name="corps" class="code doc" rows="8" spellcheck="false">{{ f.corps or '' }}</textarea></div>
+        <div id="apercu-corps" class="corps apercu-md" role="tabpanel" hidden></div>
+        <small>{{ t('champCorpsAide') }}</small>
+      </div>
+      <label class="chk"><input type="checkbox" name="meilleur" {{ 'checked' if f.meilleur else '' }}> <span>{{ t('champMeilleurPour') }} « <b data-meilleur-sit data-vide="{{ t('champMeilleurVide') }}">{{ meilleur_titre or t('champMeilleurVide') }}</b> »</span></label>
     </div>
   </details>
 
-  <details class="acc" {{ 'open' if f.lien_par_dm else '' }}>
+  <details class="acc" {{ 'open' if f.lien_par_dm or erreurs_champ.mot else '' }}>
     <summary>{{ m.ico('chat') }}<span>{{ t('dmQ') }}</span>{{ m.ico('chevdown', 'ic acc-chev') }}</summary>
     <div class="acc-body">
       <label class="chk"><input type="checkbox" name="lien_par_dm" {{ 'checked' if f.lien_par_dm else '' }}> {{ t('dmLabel') }}</label>
-      <label class="champ">{{ t('dmAide') }}<input name="mot" value="{{ f.mot }}" placeholder="{{ t('reelPh') }}" autocapitalize="characters"></label>
+      <label class="champ">{{ t('dmAide') }}<input id="champ-mot" name="mot" value="{{ f.mot }}" placeholder="{{ t('reelPh') }}" autocapitalize="characters"{{ err_attr('mot') }}>{{ err_msg('mot') }}</label>
     </div>
   </details>
 
-  <input type="hidden" name="quand" value="{{ f.quand }}">
   <input type="hidden" name="source_type" value="{{ f.source_type or '' }}">
-  <input type="hidden" name="url" value="{{ f.url }}">
   <input type="hidden" name="createur" value="{{ f.createur }}">
   <input type="hidden" name="pdf_temp" value="{{ f.pdf_temp }}">
   <input type="hidden" name="id_existant" value="{{ f.id_existant }}">
 
-  <div class="sticky-cta"><button class="btn primary big" type="submit">{{ m.ico('folder') }}<span>{{ t('rangeBtn') }}</span></button></div>
+  <div class="sticky-cta"><button class="btn primary big" type="submit" data-principal>{{ m.ico('folder') }}<span>{{ t('rangeBtn') }}</span></button></div>
+ </div>
 </form>
 </div>
 {% endblock %}

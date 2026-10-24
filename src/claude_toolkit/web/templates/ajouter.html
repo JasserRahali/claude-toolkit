@@ -9,7 +9,7 @@
 </header>
 {% if erreur %}<div class="erreurs" role="alert">{{ m.ico('alert') }}<span>{{ erreur }}</span></div>{% endif %}
 <div class="narrow">
-  <form class="add" method="post" action="/ajouter" enctype="multipart/form-data" data-busy="{{ t('busy') }}">
+  <form class="add" method="post" action="/ajouter" enctype="multipart/form-data" data-busy="{{ t('busy') }}" data-analyse="{{ t('analyse') }}">
     <div class="composer">
       <textarea name="texte" placeholder="{{ t('addPh') }}" aria-label="{{ t('addPh') }}" enterkeyhint="done"></textarea>
       <div class="composer-bar">

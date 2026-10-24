@@ -1,0 +1,17 @@
+{% import "_macros.html" as m %}
+<section class="doublon" aria-labelledby="doublon-t">
+  <h2 id="doublon-t" class="doublon-t">{{ m.ico('alert') }}<span>{{ t('doublonTitre') }}</span></h2>
+  <ul class="doublon-l">
+    {% for d, raison in doublons %}
+    <li class="tc-{{ m.teinte_type(d.type) }}">
+      <span class="c-tile">{{ m.ico(d.type) }}</span>
+      <span class="doublon-txt"><b>{{ d.nom }}</b><small>{{ t('doublonLien') if raison == 'lien' else (t('doublonNom') if raison == 'nom' else t('doublonProche')) }} · {{ d.type }}</small></span>
+      <a class="pill" href="/r/{{ d.id }}" target="_blank" rel="noopener">{{ t('doublonVoir') }}</a>
+      <button class="pill on" type="submit" name="fusionner" value="{{ d.id }}" formnovalidate>{{ t('doublonFusion') }}</button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if doublons | selectattr(1, 'in', ['lien', 'nom']) | list %}
+  <label class="chk"><input type="checkbox" name="doublon_ok"> {{ t('doublonOk') }}</label>
+  {% endif %}
+</section>

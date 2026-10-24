@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+from difflib import SequenceMatcher
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -23,6 +24,8 @@ from claude_toolkit.situations import charger_situations
 
 # Un PDF temporaire est nommé « <uuid4.hex>.pdf » (voir web/app.py) : 32 caractères hexadécimaux.
 PDF_TEMP_RE = re.compile(r"[0-9a-f]{32}\.pdf")
+SEUIL_PROCHE = 0.85
+SEUIL_PROCHE_LONGUEUR = 5
 
 
 @dataclass
@@ -43,6 +46,56 @@ class Formulaire:
     createur: str = ""
     pdf_temp: str = ""
     id_existant: str = ""
+    # None : champ absent du formulaire, on garde la valeur de la fiche existante.
+    fait: list[str] | None = None
+    corps: str | None = None
+    # Fusion d'une capture dans une fiche existante (doublon) : on complète sans rien écraser.
+    fusion: bool = False
+
+
+def _texte(valeur: str) -> str:
+    """Texte saisi dans un textarea : fins de ligne normalisées, blancs de bord retirés."""
+    return (valeur or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def puces(texte: str) -> list[str]:
+    """Une puce par ligne non vide ; les marqueurs « - », « * », « • » en tête sont retirés."""
+    lignes = (re.sub(r"^\s*(?:[-*•]\s+)?", "", l).strip() for l in _texte(texte).split("\n"))
+    return [l for l in lignes if l]
+
+
+def _union(*listes: list[str]) -> list[str]:
+    return list(dict.fromkeys(x for l in listes for x in l))
+
+
+def trouver_doublons(fiches: list[Fiche], nom: str, url: str, exclure: str = "") -> list[tuple[Fiche, str]]:
+    """Fiches qui semblent déjà décrire cette capture : même lien (normalisé) ou même nom.
+
+    Renvoie des paires (fiche, raison) : « lien » ou « nom » (doublon presque sûr), puis « proche »
+    (nom ressemblant, simple avertissement).
+    """
+    cle_url = normaliser_url(url) if url.strip() else ""
+    cle_nom = slug(nom)
+    par_lien: list[tuple[Fiche, str]] = []
+    par_nom: list[tuple[Fiche, str]] = []
+    proches: list[tuple[Fiche, str]] = []
+    for fiche in fiches:
+        if fiche.id == exclure:
+            continue
+        if cle_url and any(s.url.strip() and normaliser_url(s.url) == cle_url for s in fiche.source):
+            par_lien.append((fiche, "lien"))
+        elif cle_nom and cle_nom in (fiche.id, slug(fiche.nom)):
+            par_nom.append((fiche, "nom"))
+        elif len(cle_nom) >= SEUIL_PROCHE_LONGUEUR and any(
+            SequenceMatcher(None, cle_nom, c).ratio() >= SEUIL_PROCHE for c in {fiche.id, slug(fiche.nom)}
+        ):
+            proches.append((fiche, "proche"))
+    return par_lien + par_nom + proches[:3]
+
+
+def doublon_bloquant(doublons: list[tuple[Fiche, str]]) -> bool:
+    """Un doublon par lien ou par nom demande confirmation ; un nom proche n'est qu'un avertissement."""
+    return any(raison in ("lien", "nom") for _, raison in doublons)
 
 
 def id_libre(root: Path, nom: str) -> str:
@@ -63,7 +116,7 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     """Écrit (ou met à jour) une fiche depuis le formulaire. Renvoie l'id et les fichiers modifiés."""
     root = Path(root)
     data_dir = Path(data_dir)
-    if not f.situations:
+    if not f.situations and not (f.fusion and f.id_existant):
         raise FicheError("Choisis au moins une situation")
 
     if f.pdf_temp:
@@ -82,8 +135,32 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     else:
         id = id_libre(root, f.nom)
 
-    nom_resolu = f.nom.strip() or (existante.nom if existante else "")
-    quand = f.quand.strip() or titres.get(f.situations[0], "")
+    fusion = f.fusion and existante is not None
+    if fusion:
+        nom_resolu = existante.nom
+        quand = existante.quand
+        situations = _union(existante.situations, f.situations)
+        installer = _union(existante.installer, f.installer)
+        type_ = existante.type
+    else:
+        nom_resolu = f.nom.strip() or (existante.nom if existante else "")
+        quand = _texte(f.quand) or titres.get(f.situations[0], "")
+        situations = list(f.situations)
+        installer = list(f.installer)
+        type_ = (f.type or "").strip() or (existante.type if existante else "outil")
+
+    comment = _texte(f.comment)
+    if existante and (fusion or not comment):
+        comment = existante.comment or comment
+
+    fait_saisi = [p for p in f.fait if p.strip()] if f.fait is not None else None
+    corps_saisi = _texte(f.corps) if f.corps is not None else None
+    fait = list(existante.fait) if existante else []
+    if fait_saisi is not None and not (fusion and not fait_saisi):
+        fait = fait_saisi
+    corps = existante.corps if existante else ""
+    if corps_saisi is not None and not (fusion and not corps_saisi):
+        corps = corps_saisi + "\n" if corps_saisi else ""
 
     if f.lien_par_dm:
         statut = "a-completer"
@@ -108,8 +185,10 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
             if normaliser_url(nouvelle.url) not in connues:
                 sources.append(nouvelle)
 
-    meilleur = [f.situations[0]] if f.meilleur else (list(existante.meilleur) if existante else [])
-    meilleur = [m for m in meilleur if m in f.situations]
+    meilleur = [f.situations[0]] if f.meilleur and f.situations else []
+    if existante and (fusion or not f.meilleur):
+        meilleur = _union(existante.meilleur, meilleur)
+    meilleur = [m for m in meilleur if m in situations]
 
     fichiers = list(existante.fichiers) if existante else []
     pdf_cible_nom = ""
@@ -121,15 +200,15 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
     fiche = Fiche(
         id=id,
         nom=nom_resolu,
-        type=(f.type or "").strip() or (existante.type if existante else "outil"),
+        type=type_,
         quand=quand,
         statut=statut,
-        fait=list(existante.fait) if existante else [],
-        installer=list(f.installer),
+        fait=fait,
+        installer=installer,
         domaines=list(existante.domaines) if existante else [],
-        situations=list(f.situations),
+        situations=situations,
         meilleur=meilleur,
-        comment=f.comment.strip() or (existante.comment if existante else ""),
+        comment=comment,
         mot=mot,
         favori=existante.favori if existante else False,
         origine=existante.origine if existante else "trouve",
@@ -138,7 +217,7 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
         note=existante.note if existante else "",
         ajoute_le=existante.ajoute_le if existante else aujourd_hui,
         maj_le=aujourd_hui if existante else None,
-        corps=existante.corps if existante else "",
+        corps=corps,
     )
 
     erreurs = validate_fiche(fiche)
@@ -160,7 +239,7 @@ def ranger(root: Path, data_dir: Path, f: Formulaire, aujourd_hui: date) -> tupl
         shutil.move(str(source_pdf), str(cible_pdf))
         chemins.append(cible_pdf)
 
-    if f.meilleur:
+    if meilleur and f.meilleur and f.situations:
         sid = f.situations[0]
         for autre_md in sorted((root / "resources").glob("*/fiche.md")):
             if autre_md.parent.name == id:

@@ -9,10 +9,12 @@
     {{ m.ico('search') }}
     <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search') }}" aria-label="{{ t('chercherT') }}" enterkeyhint="search" autocomplete="off" autofocus aria-controls="resultats">
     <kbd class="kbd">/</kbd>
+    {% if domaine %}<input type="hidden" name="domaine" value="{{ domaine }}">{% endif %}
   </form>
+  {% if domaine %}<a class="pill on filtre-dom" href="/chercher{{ '?q=' ~ q|urlencode if q else '' }}" aria-label="{{ t('retirerFiltre') }} #{{ domaine }}">#{{ domaine }}{{ m.ico('x') }}</a>{% endif %}
 </header>
 <div id="resultats" aria-busy="false">
-{% if q.strip() %}
+{% if q.strip() or domaine %}
 <p class="count" role="status">{{ fiches|length + situations|length }} {{ t('resultat') if (fiches|length + situations|length) == 1 else t('resultats') }}</p>
 {% endif %}
 <section class="list cards">
@@ -33,7 +35,7 @@
   {% if not fiches and not situations %}
   <div class="vide">
     <span class="vide-ico">{{ m.ico('search') }}</span>
-    <p>{{ t('chercherVide') if q.strip() else t('chercherAide') }}</p>
+    <p>{{ t('chercherVide') if q.strip() or domaine else t('chercherAide') }}</p>
   </div>
   {% endif %}
 </section>

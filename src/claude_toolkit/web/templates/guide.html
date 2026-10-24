@@ -38,7 +38,7 @@
     {% if f.comment %}
     <li class="pas-it">
       <span class="pas-n" aria-hidden="true">{{ 3 if f.quand else 2 }}</span>
-      <div class="pas-body"><h2>{{ t('etapeDire') }}</h2><div class="c-use big">{{ f.comment }}</div></div>
+      <div class="pas-body"><h2>{{ t('etapeDire') }}</h2>{{ m.usage(f.comment, t) }}</div>
     </li>
     {% endif %}
     {% if f.fait %}

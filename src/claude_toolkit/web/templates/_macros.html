@@ -125,8 +125,10 @@
     {% set why = o.fait[0] if o.fait else o.quand %}
     <p class="c-why">{{ why|surligne(q) if q else why }}</p>
     {% if o.comment %}<div class="c-use"><span class="c-use-lab">{{ t('how') }}</span>{{ o.comment }}</div>{% endif %}
-    {% for cmd in o.installer %}{{ copie(cmd, t) }}{% endfor %}
-    {% if o.installer|length > 1 %}{{ tout_copier(o.installer, t) }}{% endif %}
+    {% if o.installer|length > 1 %}
+    {{ tout_copier(o.installer, t) }}
+    <details class="c-cmds"><summary>{{ t('voirCommandes') }}{{ ico('chevdown', 'ic acc-chev') }}</summary>{% for cmd in o.installer %}{{ copie(cmd, t) }}{% endfor %}</details>
+    {% else %}{% for cmd in o.installer %}{{ copie(cmd, t) }}{% endfor %}{% endif %}
   </div>
 </article>
 {% endmacro %}
@@ -146,6 +148,10 @@
   <span class="c-tile">{{ ico(o.type) }}</span>
   <span class="mini-txt"><b>{{ o.nom }}</b><small>{{ o.fait[0] if o.fait else o.quand }}</small></span>
 </a>
+{% endmacro %}
+
+{% macro usage(texte, t) %}
+<div class="usage"><pre><code>{{ texte }}</code></pre><button class="pill" type="button" data-copier="{{ texte }}" data-ok="{{ t('copied') }}">{{ ico('copy') }}<span>{{ t('copy') }}</span></button></div>
 {% endmacro %}
 
 {% macro copie(cmd, t) %}

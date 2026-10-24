@@ -206,8 +206,21 @@ def render_fiche(f: Fiche) -> str:
         data["ajoute_le"] = f.ajoute_le
     if f.maj_le:
         data["maj_le"] = f.maj_le
-    front = yaml.safe_dump(data, allow_unicode=True, sort_keys=False, default_flow_style=False)
+    front = yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, default_flow_style=False)
     return f"---\n{front}---\n{f.corps}"
+
+
+class _Dumper(yaml.SafeDumper):
+    """SafeDumper qui écrit les textes multilignes en bloc « | », lisible dans fiche.md."""
+
+
+def _representer_str(dumper: yaml.SafeDumper, valeur: str):
+    if "\n" in valeur:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", valeur, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", valeur)
+
+
+_Dumper.add_representer(str, _representer_str)
 
 
 def load_fiche(dossier: Path) -> Fiche:

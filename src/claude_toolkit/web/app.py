@@ -24,7 +24,7 @@ from claude_toolkit.extraction.fichiers import extraire_pdf
 from claude_toolkit.extraction.liens import ExtractionError, extraire_lien, urls_dans
 from claude_toolkit.fiche import TYPES, Fiche, FicheError
 from claude_toolkit.prefill import Brouillon, brouillon_depuis, brouillon_pdf, brouillon_texte
-from claude_toolkit.rangement import Formulaire, ranger
+from claude_toolkit.rangement import Formulaire, doublon_bloquant, puces, ranger, trouver_doublons
 from claude_toolkit.search import hits_json, normaliser, search, surligner
 from claude_toolkit.situations import ajouter_situation, charger_situations, grouper, reordonner_situations
 from claude_toolkit.suggestion import suggerer
@@ -87,6 +87,7 @@ def _formulaire_depuis_brouillon(b: Brouillon, pdf_temp: str = "") -> Formulaire
         type=b.type,
         quand=b.quand,
         installer=list(b.installer),
+        fait=list(b.fait),
         lien_par_dm=bool(b.mot),
         mot=b.mot,
         source_type=b.source_type,
@@ -112,6 +113,8 @@ def _formulaire_depuis_fiche(f: Fiche) -> Formulaire:
         url=src.url if src else "",
         createur=(src.createur or "") if src else "",
         id_existant=f.id,
+        fait=list(f.fait),
+        corps=f.corps,
     )
 
 
@@ -119,8 +122,8 @@ def _formulaire_depuis_form(form) -> Formulaire:
     return Formulaire(
         nom=(form.get("nom") or "").strip(),
         type=(form.get("type") or "").strip() or "outil",
-        quand=(form.get("quand") or "").strip(),
-        comment=(form.get("comment") or "").strip(),
+        quand=" ".join((form.get("quand") or "").split()),
+        comment=(form.get("comment") or "").replace("\r\n", "\n").strip(),
         installer=[l.strip() for l in (form.get("installer") or "").splitlines() if l.strip()],
         situations=[s for s in form.getlist("situations") if s],
         meilleur=form.get("meilleur") is not None,
@@ -131,7 +134,35 @@ def _formulaire_depuis_form(form) -> Formulaire:
         createur=(form.get("createur") or "").strip(),
         pdf_temp=(form.get("pdf_temp") or "").strip(),
         id_existant=(form.get("id_existant") or "").strip(),
+        fait=puces(form.get("fait")) if form.get("fait") is not None else None,
+        corps=form.get("corps"),
     )
+
+
+# Message d'erreur de validation -> champ du formulaire de rangement auquel il se rapporte.
+_CHAMPS_ERREUR = (
+    ("situation", "situations"),
+    ("nom obligatoire", "nom"),
+    ("type «", "type"),
+    ("« quand »", "quand"),
+    ("« fait »", "fait"),
+    ("« mot »", "mot"),
+)
+
+
+def _champ_erreur(message: str) -> str:
+    bas = message.lower()
+    return next((champ for cle, champ in _CHAMPS_ERREUR if cle in bas), "")
+
+
+def _local(url: str) -> bool:
+    return url.startswith(("/", "~", "file:"))
+
+
+def _chemin_affiche(url: str) -> str:
+    """Chemin local raccourci (« ~/… ») pour l'affichage d'une source qui n'est pas un lien web."""
+    maison = str(Path.home())
+    return "~" + url[len(maison):] if url.startswith(maison + "/") else url
 
 
 def _chemin_local(valeur: str) -> str | None:
@@ -337,16 +368,20 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
         return RedirectResponse(f"/s/{vers}?deplaces={len(chemins)}", status_code=303)
 
     @app.get("/chercher", response_class=HTMLResponse)
-    def chercher(request: Request, q: str = ""):
+    def chercher(request: Request, q: str = "", domaine: str = ""):
         cat = catalogue()
-        fiches = [h.fiche for h in search(cat.fiches, q)] if q.strip() else []
+        domaine = domaine.strip()
+        if q.strip() or domaine:
+            fiches = [h.fiche for h in search(cat.fiches, q, domaines={domaine} if domaine else None)]
+        else:
+            fiches = []
         mots = [m for m in normaliser(q).split() if len(m) >= 3]
         situations = [
             s
             for s in etat["sit"]
             if any(mot in normaliser(f"{s.titre['fr']} {s.titre['en']}") for mot in mots)
         ]
-        ctx = contexte(request, cat) | {"q": q, "fiches": fiches, "situations": situations}
+        ctx = contexte(request, cat) | {"q": q, "domaine": domaine, "fiches": fiches, "situations": situations}
         return templates.TemplateResponse(request, "chercher.html", ctx)
 
     @app.get("/apprendre", response_class=HTMLResponse)
@@ -389,8 +424,17 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
         contenu = " ".join([f.nom, f.quand, f.url, f.createur, " ".join(f.installer), texte])
         return suggerer(cat.fiches, etat["sit"], contenu, f.source_type)
 
+    def doublons_pour(cat: Catalog, f: Formulaire) -> list[tuple[Fiche, str]]:
+        return [] if f.id_existant else trouver_doublons(cat.fiches, f.nom, f.url)
+
     def rendre_ranger(request, cat, f: Formulaire, message="", erreurs=None, code=200, flux=False, texte=""):
         suggeres: list[str] = []
+        doublons = doublons_pour(cat, f)
+        erreurs_champ: dict[str, str] = {}
+        for e in erreurs or []:
+            champ = _champ_erreur(e)
+            if champ and champ not in erreurs_champ:
+                erreurs_champ[champ] = e
         if not f.id_existant:
             suggeres = [sid for sid, score in suggestions_pour(cat, f, texte)[:2] if score >= 2]
             if suggeres and not f.situations and not erreurs:
@@ -402,6 +446,11 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
             "erreurs": erreurs or [],
             "suggeres": suggeres,
             "flux": flux,
+            "doublons": doublons,
+            "edition": bool(f.id_existant) and not flux,
+            "erreurs_champ": erreurs_champ,
+            "erreurs_liste": [(e, _champ_erreur(e)) for e in erreurs or []],
+            "meilleur_titre": titre_situation(f.situations[0], _lang(request)) if f.situations else "",
         }
         return templates.TemplateResponse(request, "ranger.html", ctx, status_code=code)
 
@@ -449,6 +498,13 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
         cat = await run_in_threadpool(catalogue)
         form = await request.form()
         f = _formulaire_depuis_form(form)
+        cible_fusion = (form.get("fusionner") or "").strip()
+        if cible_fusion:
+            f.id_existant = cible_fusion
+            f.fusion = True
+        elif doublon_bloquant(doublons_pour(cat, f)) and form.get("doublon_ok") is None:
+            msg = i18n.t("doublonConfirmer", _lang(request))
+            return rendre_ranger(request, cat, f, erreurs=[msg], code=409)
         try:
             id, chemins = await run_in_threadpool(ranger, root, data_tmp().parent, f, date.today())
         except FicheError as e:
@@ -458,10 +514,28 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
             if depot is not None
             else None
         )
-        cible = f"/s/{f.situations[0]}?range={quote(id)}"
-        if message:
-            cible += "&msg=" + quote(message)
+        if f.situations:
+            cible = f"/s/{f.situations[0]}?range={quote(id)}"
+            if message:
+                cible += "&msg=" + quote(message)
+        else:
+            cible = f"/r/{quote(id)}" + ("?msg=" + quote(message) if message else "")
         return RedirectResponse(cible, status_code=303)
+
+    @app.get("/fragments/doublons", response_class=HTMLResponse)
+    def fragment_doublons(request: Request, nom: str = "", url: str = "", id: str = ""):
+        cat = catalogue()
+        doublons = trouver_doublons(cat.fiches, nom[:200], url[:2000], exclure=id)
+        if not doublons:
+            return HTMLResponse("")
+        ctx = contexte(request, cat) | {"doublons": doublons}
+        return templates.TemplateResponse(request, "_doublons.html", ctx)
+
+    @app.post("/api/apercu", response_class=HTMLResponse)
+    async def apercu_markdown(request: Request):
+        form = await request.form()
+        texte = str(form.get("corps") or "")[:200_000]
+        return HTMLResponse(md.render(texte))
 
     @app.get("/a-completer", response_class=HTMLResponse)
     def a_completer(request: Request):
@@ -603,9 +677,10 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
             {
                 "icone": ICONES_SOURCE.get(s.type, "🔗"),
                 "type": s.type,
-                "libelle": LIBELLES_SOURCE.get(s.type, "lien"),
-                "url": s.url,
+                "libelle": "fichier local" if _local(s.url) else LIBELLES_SOURCE.get(s.type, "lien"),
+                "url": _chemin_affiche(s.url) if _local(s.url) else s.url,
                 "sure": _url_sure(s.url),
+                "local": _local(s.url),
                 "createur": s.createur,
                 "date": _date_fr(s.date),
             }
@@ -759,6 +834,18 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
                     ],
                     "ranger_url": ranger_url,
                     "message": brouillon.message,
+                }
+            )
+        doublons = [] if corps.get("doublon_ok") else doublons_pour(cat, f)
+        doublons = doublons if doublon_bloquant(doublons) else []
+        if doublons:
+            d, raison = doublons[0]
+            return JSONResponse(
+                {
+                    "range": False,
+                    "doublon": {"id": d.id, "nom": d.nom, "raison": raison, "url": f"/r/{d.id}"},
+                    "ranger_url": "/ajouter?" + urlencode({"url": url} if url else {"texte": texte}),
+                    "message": i18n.t("doublonTitre", lang) + " : " + d.nom,
                 }
             )
         f.situations = [cible]

@@ -1,9 +1,9 @@
 /* Toolkit — service worker : pages en réseau d'abord (copie hors ligne), statiques versionnés en cache. */
-const VERSION = 'tk-v7';
+const VERSION = 'tk-v9';
 const STATIQUES = VERSION + '-statiques';
 const PAGES = VERSION + '-pages';
 const MAX_PAGES = 40;
-const PRECACHE = ['/static/toolkit.css?v=7', '/static/toolkit.js?v=7', '/static/icon.svg', '/static/icon-192.png', '/hors-ligne'];
+const PRECACHE = ['/static/toolkit.css?v=9', '/static/toolkit.js?v=9', '/static/icon.svg', '/static/icon-192.png', '/hors-ligne'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(STATIQUES).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
