@@ -1,28 +1,56 @@
 - id: debug
-  emoji: "🐛"
-  titre: {fr: Corriger un bug, en: Fix a bug}
-  sous: {fr: "Un test casse, un comportement bizarre", en: "A failing test, weird behaviour"}
+  emoji: 🐛
+  titre:
+    fr: Corriger un bug
+    en: Fix a bug
+  sous:
+    fr: Un test casse, un comportement bizarre
+    en: A failing test, weird behaviour
 - id: feature
-  emoji: "🚀"
-  titre: {fr: Coder une feature, en: Build a feature}
-  sous: {fr: "De l'idée au code testé", en: "From idea to tested code"}
+  emoji: 🚀
+  titre:
+    fr: Coder une feature
+    en: Build a feature
+  sous:
+    fr: De l'idée au code testé
+    en: From idea to tested code
 - id: review
-  emoji: "👀"
-  titre: {fr: Relire du code, en: Review code}
-  sous: {fr: "Avant de merger, ou après une review", en: "Before merging, or after feedback"}
+  emoji: 👀
+  titre:
+    fr: Relire du code
+    en: Review code
+  sous:
+    fr: Avant de merger, ou après une review
+    en: Before merging, or after feedback
 - id: mission
-  emoji: "💼"
-  titre: {fr: Trouver une mission, en: Land a contract}
-  sous: {fr: "Freelance, portage, candidature", en: "Freelance, umbrella company, applying"}
+  emoji: 💼
+  titre:
+    fr: Trouver une mission
+    en: Land a contract
+  sous:
+    fr: Freelance, portage, candidature
+    en: Freelance, umbrella company, applying
 - id: insta
-  emoji: "📸"
-  titre: {fr: Poster sur Instagram, en: Post on Instagram}
-  sous: {fr: "Reels, captions, carrousels", en: "Reels, captions, carousels"}
+  emoji: 📸
+  titre:
+    fr: Poster sur Instagram
+    en: Post on Instagram
+  sous:
+    fr: Reels, captions, carrousels
+    en: Reels, captions, carousels
 - id: creer
-  emoji: "🛠"
-  titre: {fr: Créer mon skill, en: Build my own skill}
-  sous: {fr: "Fabriquer mes propres outils", en: "Make my own tools"}
+  emoji: 🛠
+  titre:
+    fr: Créer mon skill
+    en: Build my own skill
+  sous:
+    fr: Fabriquer mes propres outils
+    en: Make my own tools
 - id: comprendre
-  emoji: "🔍"
-  titre: {fr: Comprendre une app, en: Understand an app}
-  sous: {fr: "Code inconnu, binaire, API", en: "Unknown code, binary, API"}
+  emoji: 🔍
+  titre:
+    fr: Comprendre une app
+    en: Understand an app
+  sous:
+    fr: Code inconnu, binaire, API
+    en: Unknown code, binary, API
