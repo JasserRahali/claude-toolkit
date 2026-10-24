@@ -22,6 +22,14 @@
   sous:
     fr: Avant de merger, ou après une review
     en: Before merging, or after feedback
+- id: frontend-area
+  emoji: 👨‍💻
+  titre:
+    fr: Frontend-area
+    en: Frontend-area
+  sous:
+    fr: Des agents et skill dédies spécialement pour le traitement des taches frontend
+    en: Skills and agents to handle frontend task
 - id: mission
   emoji: 💼
   titre:
@@ -54,11 +62,3 @@
   sous:
     fr: Code inconnu, binaire, API
     en: Unknown code, binary, API
-- id: frontend-area
-  emoji: 👨‍💻
-  titre:
-    fr: Frontend-area
-    en: Frontend-area
-  sous:
-    fr: Des agents et skill dédies spécialement pour le traitement des taches frontend
-    en: Skills and agents to handle frontend task
