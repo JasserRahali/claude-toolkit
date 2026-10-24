@@ -54,3 +54,11 @@
   sous:
     fr: Code inconnu, binaire, API
     en: Unknown code, binary, API
+- id: frontend-area
+  emoji: 👨‍💻
+  titre:
+    fr: Frontend-area
+    en: Frontend-area
+  sous:
+    fr: Des agents et skill dédies spécialement pour le traitement des taches frontend
+    en: Skills and agents to handle frontend task
