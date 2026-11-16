@@ -14,7 +14,7 @@ comment: |-
   /ponytail-review   (relire le diff comme un senior)
   /ponytail-audit    (tout le repo, le plus important d'abord)
   /ponytail-help
-favori: false
+favori: true
 origine: trouve
 source:
 - type: github
