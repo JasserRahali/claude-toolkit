@@ -62,3 +62,11 @@
   sous:
     fr: Code inconnu, binaire, API
     en: Unknown code, binary, API
+- id: video-edit
+  emoji: 📽️
+  titre:
+    fr: Montage Video
+    en: Video Edit
+  sous:
+    fr: des skill/plugins pour faire des animations/videos
+    en: Skills and plugins to build videos and pro animation
