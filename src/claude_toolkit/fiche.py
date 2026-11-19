@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-TYPES = ("skill", "agent", "plugin", "mcp", "hook", "commande", "prompt", "tuto", "article", "outil")
+TYPES = ("skill", "agent", "plugin", "mcp", "hook", "commande", "prompt", "tuto", "article", "annuaire", "outil")
 STATUTS = ("a-tester", "garde", "ecarte", "a-completer")
 ORIGINES = ("trouve", "moi")
 SOURCE_TYPES = ("reel", "github", "pdf", "article", "youtube", "autre")

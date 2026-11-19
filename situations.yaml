@@ -70,3 +70,27 @@
   sous:
     fr: des skill/plugins pour faire des animations/videos
     en: Skills and plugins to build videos and pro animation
+- id: seo
+  emoji: 🔎
+  titre:
+    fr: Référencer un site
+    en: Rank a website
+  sous:
+    fr: SEO, visibilité Google et recherche IA
+    en: SEO, Google and AI search visibility
+- id: tokens
+  emoji: 💸
+  titre:
+    fr: Économiser des tokens
+    en: Save tokens
+  sous:
+    fr: Modèles gratuits, proxy, réduire la facture IA
+    en: Free models, proxies, cut the AI bill
+- id: brancher
+  emoji: 🔌
+  titre:
+    fr: Brancher Claude à un service
+    en: Connect Claude to a service
+  sous:
+    fr: Serveurs MCP, connecteurs, API
+    en: MCP servers, connectors, APIs

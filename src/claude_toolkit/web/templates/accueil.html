@@ -37,6 +37,13 @@
 </section>
 {% endif %}
 
+{% if annuaires %}
+<section class="rail-sec" aria-labelledby="ann-titre">
+  <h2 class="h2" id="ann-titre">{{ m.ico('annuaire') }}{{ t('annuairesT') }} <span class="h2-nb">{{ annuaires|length }}</span></h2>
+  <div class="rail">{% for o in annuaires %}{{ m.mini(o, lang, t) }}{% endfor %}</div>
+</section>
+{% endif %}
+
 <section class="grid" aria-label="Situations">
   {% for g in groupes %}
   <a class="tuile tc-{{ g.situation.id|teinte }}" href="/s/{{ g.situation.id }}">

@@ -316,3 +316,28 @@ def test_erreurs_html_echappees(resources_root):
     c = client(resources_root)
     r = c.post("/r/pr-reviewer/deplacer", data={"depuis": "review", "vers": "<script>x</script>"})
     assert "<script>" not in r.text
+
+
+# Annuaires : listes de référence épinglées sur l'accueil
+
+
+def test_type_annuaire_valide():
+    from claude_toolkit.fiche import TYPES
+
+    assert "annuaire" in TYPES
+
+
+def test_accueil_montre_les_annuaires(resources_root):
+    fiche = resources_root / "resources" / "playwright-mcp" / "fiche.md"
+    texte = fiche.read_text()
+    fiche.write_text(re.sub(r"(?m)^type: .*$", "type: annuaire", texte, count=1))
+    page = client(resources_root).get("/").text
+    assert 'aria-labelledby="ann-titre"' in page
+    section = page.split('aria-labelledby="ann-titre"', 1)[1].split("</section>", 1)[0]
+    assert 'href="/r/playwright-mcp"' in section
+    assert 'href="/r/pr-reviewer"' not in section
+
+
+def test_accueil_sans_annuaire_pas_de_section(resources_root):
+    page = client(resources_root).get("/").text
+    assert 'aria-labelledby="ann-titre"' not in page

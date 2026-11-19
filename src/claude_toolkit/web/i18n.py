@@ -179,6 +179,7 @@ TEXTES.update(
         "annuler": {"fr": "Annuler", "en": "Undo"},
         "fermer": {"fr": "Fermer", "en": "Close"},
         "favorisT": {"fr": "Favoris", "en": "Favourites"},
+    "annuairesT": {"fr": "Annuaires", "en": "Directories"},
         "favoriOn": {"fr": "Retirer des favoris", "en": "Remove from favourites"},
         "favoriOff": {"fr": "Ajouter aux favoris", "en": "Add to favourites"},
         "toutCopier": {"fr": "Tout copier", "en": "Copy all"},

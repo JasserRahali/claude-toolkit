@@ -23,11 +23,22 @@ def fiche(id, situations=None, meilleur=None, statut="garde", favori=False, mot=
     )
 
 
-def test_charger_situations_ordre():
-    situations = charger_situations(RACINE_PROJET)
-    assert [s.id for s in situations] == ["debug", "feature", "review", "frontend-area", "mission", "insta", "creer", "comprendre"]
-    feature = next(s for s in situations if s.id == "feature")
-    assert feature.titre["en"] == "Build a feature"
+def test_charger_situations_ordre(tmp_path):
+    (tmp_path / "situations.yaml").write_text(
+        "- {id: review, emoji: x, titre: {fr: Relire, en: Review code}, sous: {fr: a, en: b}}\n"
+        "- {id: feature, emoji: x, titre: {fr: Coder, en: Build a feature}, sous: {fr: a, en: b}}\n",
+        encoding="utf-8",
+    )
+    situations = charger_situations(tmp_path)
+    assert [s.id for s in situations] == ["review", "feature"]
+    assert situations[1].titre["en"] == "Build a feature"
+
+
+def test_situations_du_projet_valides():
+    """situations.yaml évolue depuis le site (ajout, réordonnancement) : on vérifie sa forme, pas son contenu exact."""
+    ids = [s.id for s in charger_situations(RACINE_PROJET)]
+    assert ids and len(ids) == len(set(ids))
+    assert {"debug", "feature", "review", "comprendre", "seo"} <= set(ids)
 
 
 def test_charger_situations_absent(tmp_path):

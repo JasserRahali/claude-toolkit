@@ -42,7 +42,7 @@
     <ul class="pal-liste" id="pal-liste" role="listbox" aria-label="{{ t('palettePh') }}"></ul>
     <p class="pal-aide">{{ t('paletteAide') }}</p>
   </div>
-  <template id="pal-ico">{% for nom in ['plus','search','learn','github','inbox','grip','folder','clock','phone','info','sun','download','skill','agent','plugin','mcp','hook','commande','prompt','tuto','article','outil'] %}<span data-i="{{ nom }}">{{ mb.ico(nom) }}</span>{% endfor %}</template>
+  <template id="pal-ico">{% for nom in ['plus','search','learn','github','inbox','grip','folder','clock','phone','info','sun','download','skill','agent','plugin','mcp','hook','commande','prompt','tuto','article','annuaire','outil'] %}<span data-i="{{ nom }}">{{ mb.ico(nom) }}</span>{% endfor %}</template>
 </dialog>
 {% if chemin != '/aide' %}
 <dialog class="sheet" id="aide-dialog" aria-labelledby="aide-titre">

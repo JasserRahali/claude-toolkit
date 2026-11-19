@@ -297,8 +297,13 @@ def create_app(root: Path, *, depot: Any | None = None, data_dir: Path | None = 
             (f for f in cat.fiches if f.favori and f.statut not in ("ecarte", "a-completer")),
             key=lambda f: f.nom.lower(),
         )
+        annuaires = sorted(
+            (f for f in cat.fiches if f.type == "annuaire" and f.statut not in ("ecarte", "a-completer")),
+            key=lambda f: f.nom.lower(),
+        )
         ctx = contexte(request, cat) | {
             "groupes": groupes,
+            "annuaires": annuaires,
             "nb_outils": sum(g.nb for g in groupes),
             "favoris": favoris,
             "veille": veille.charger_veille(data_base()),

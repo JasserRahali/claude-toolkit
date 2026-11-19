@@ -16,6 +16,10 @@ TABLE_MEILLEUR = {
     "insta": "ig-reel",
     "creer": "writing-skills",
     "comprendre": "rea-reverse-engineer-anything",
+    "seo": "claude-seo",
+    "tokens": "freellmapi",
+    "video-edit": "lemo-opuscar",
+    "brancher": "awesome-mcp-servers",
 }
 
 
@@ -30,7 +34,8 @@ def test_toutes_rangees():
         assert set(fiche.situations) <= ids_connus, f"{fiche.id} a une situation inconnue"
 
     groupes = grouper(catalogue.fiches, situations)
-    for groupe in groupes:
+    # Une situation créée depuis le site peut être encore vide ou sans meilleur : on ne vérifie que celles de la table.
+    for groupe in (g for g in groupes if g.situation.id in TABLE_MEILLEUR):
         attendu = TABLE_MEILLEUR[groupe.situation.id]
         assert groupe.meilleur is not None, f"{groupe.situation.id} n'a pas de meilleur"
         assert groupe.meilleur.id == attendu

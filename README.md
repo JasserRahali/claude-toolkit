@@ -20,6 +20,10 @@ toolkit import-installed               # crée des fiches pour les skills/plugin
 
 Tests : `.venv/bin/pytest -q`.
 
+**IntelliJ** : le dossier `.run/` fournit trois configurations prêtes (menu Run, en haut à droite), avec
+l'interpréteur `.venv` : **Toolkit : site local** (`http://127.0.0.1:8080`, debug possible), **Toolkit : tests** et
+**Toolkit : check fiches**. En local, la synchro git est désactivée (`TOOLKIT_GIT` non défini).
+
 ## Plugin `/toolkit` (Claude Code et Copilot CLI)
 
 Le repo est lui-même un plugin (`.claude-plugin/plugin.json`, `skills/toolkit/`). Copilot CLI lit le même manifeste.
@@ -86,7 +90,7 @@ identique au nom du dossier.
 | Champ | Contenu |
 |---|---|
 | `nom` | nom court (ex. `pr-reviewer`) |
-| `type` | `skill` · `agent` · `plugin` · `mcp` · `hook` · `commande` · `prompt` · `tuto` · `article` · `outil` |
+| `type` | `skill` · `agent` · `plugin` · `mcp` · `hook` · `commande` · `prompt` · `tuto` · `article` · `annuaire` · `outil` |
 | `quand` | **une phrase** (≤ 200 caractères), « Utilise-le quand… » |
 | `fait` | 1 à 3 puces : ce que ça fait |
 | `installer` | commande(s) exacte(s), si applicable |
