@@ -27,4 +27,5 @@ source:
   url: https://github.com/anthropics/skills
   createur: anthropics
 ajoute_le: 2026-10-23
+maj_le: 2026-11-21
 ---
