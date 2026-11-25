@@ -94,3 +94,11 @@
   sous:
     fr: Serveurs MCP, connecteurs, API
     en: MCP servers, connectors, APIs
+- id: security
+  emoji: x
+  titre:
+    fr: Sécurité Web
+    en: Web Security
+  sous:
+    fr: outils pour assurer la sécurité web
+    en: tools to ensure web security
