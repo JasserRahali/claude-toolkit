@@ -24,9 +24,6 @@ comment: |-
   « Lis les commentaires de mon dernier Reel et propose une réponse courte pour chacun. Ne publie rien sans mon accord. »
   « Quand quelqu'un commente GUIDE sous mon prochain Reel, envoie-lui ce lien en DM : … »
   Toujours relire avant publication ou envoi. Un seul outil d'auto-DM par mot-clé (pas en double avec ManyChat).
-  Le PDF joint contient les 10 prompts et le prompt « cinq Claude » (audit du compte).
-fichiers:
-- plugkit.pdf
 favori: false
 origine: trouve
 source:

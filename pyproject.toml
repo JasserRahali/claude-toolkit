@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "claude-toolkit"
 version = "0.1.0"
+description = "Searchable catalogue of AI skills, agents, MCP servers, plugins and tutorials, with a web UI, a CLI and a Claude Code / Copilot CLI plugin."
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["fastapi", "jinja2", "uvicorn", "pyyaml", "markdown-it-py", "rapidfuzz",
   "httpx", "trafilatura", "yt-dlp", "pypdf", "python-multipart", "truststore"]

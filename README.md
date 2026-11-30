@@ -1,5 +1,12 @@
 # Claude Toolkit
 
+**English** — A searchable catalogue of AI tooling: skills, agents, MCP servers, plugins, hooks, prompts and tutorials,
+each stored as a small Markdown *fiche* (`resources/<id>/fiche.md`). Find the right tool from one sentence
+(e.g. "I want to review a PR") via a local website, the `toolkit` CLI, or the `/toolkit` plugin for Claude Code and
+GitHub Copilot CLI. Requires Python 3.12+; see installation below. Documentation is mostly in French. Licensed under MIT.
+
+---
+
 Ma boîte à outils IA : skills, agents, MCP, plugins, hooks, prompts et tutos trouvés ou créés, rangés en **fiches**
 (`resources/<id>/fiche.md`). On les retrouve en une phrase (« Je veux relire une PR ») depuis un site, un terminal
 ou Claude Code / Copilot CLI (`/toolkit cherche`).
