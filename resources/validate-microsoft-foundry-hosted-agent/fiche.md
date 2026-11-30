@@ -15,8 +15,8 @@ favori: false
 origine: trouve
 source:
 - type: autre
-  url: /Users/j.rahali/.copilot/installed-plugins/awesome-copilot/microsoft-foundry/skills/validate-microsoft-foundry-hosted-agent/SKILL.md
-note: 'Déjà installé : /Users/j.rahali/.copilot/installed-plugins/awesome-copilot/microsoft-foundry/skills/validate-microsoft-foundry-hosted-agent/SKILL.md'
+  url: ~/.copilot/installed-plugins/awesome-copilot/microsoft-foundry/skills/validate-microsoft-foundry-hosted-agent/SKILL.md
+note: 'Déjà installé : ~/.copilot/installed-plugins/awesome-copilot/microsoft-foundry/skills/validate-microsoft-foundry-hosted-agent/SKILL.md'
 ajoute_le: 2026-10-22
 ---
 

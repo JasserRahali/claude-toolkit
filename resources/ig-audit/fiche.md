@@ -15,8 +15,8 @@ favori: false
 origine: trouve
 source:
 - type: autre
-  url: /Users/j.rahali/.claude/skills/ig-audit/SKILL.md
-note: 'Déjà installé : /Users/j.rahali/.claude/skills/ig-audit/SKILL.md'
+  url: ~/.claude/skills/ig-audit/SKILL.md
+note: 'Déjà installé : ~/.claude/skills/ig-audit/SKILL.md'
 ajoute_le: 2026-10-22
 ---
 

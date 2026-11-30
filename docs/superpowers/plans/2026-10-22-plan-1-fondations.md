@@ -32,7 +32,7 @@ Chaque plan suivant s'écrit une fois le précédent livré.
 
 ## Global Constraints
 
-- Repo privé, compte gh perso `JasserRahali` (jamais `j-rahali-ext_bycn`). Commits avec le trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`.
+- Repo privé, compte gh perso `JasserRahali`. Commits avec le trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`.
 - Fiche = `resources/<id>/fiche.md` : front matter YAML puis corps Markdown. `<id>` = `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 64 caractères, égal au nom du dossier.
 - `type` ∈ `skill, agent, plugin, mcp, hook, commande, prompt, tuto, article, outil`.
 - `statut` ∈ `a-tester, garde, ecarte`. `origine` ∈ `trouve, moi`. `source[].type` ∈ `reel, github, pdf, article, youtube, autre`.

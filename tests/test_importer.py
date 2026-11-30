@@ -94,3 +94,14 @@ def test_ignore_son_propre_plugin(tmp_path):
     faux_skill(tmp_path / "s" / "autre" / "skills" / "x", "x", "Fait x.")
     res = tmp_path / "res"
     assert importer_installes([tmp_path / "s"], res, AUJ) == ["x"]
+
+
+def test_chemin_sous_home_raccourci(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    skills = tmp_path / ".claude" / "skills"
+    faux_skill(skills / "abc", "abc", "Do abc.")
+    res = tmp_path / "resources"
+    importer_installes([skills], res, AUJ)
+    fiche = load_fiche(res / "abc")
+    assert fiche.source[0].url == "~/.claude/skills/abc/SKILL.md"
+    assert fiche.note == "Déjà installé : ~/.claude/skills/abc/SKILL.md"

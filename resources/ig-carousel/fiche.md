@@ -15,8 +15,8 @@ favori: false
 origine: trouve
 source:
 - type: autre
-  url: /Users/j.rahali/.claude/skills/ig-carousel/SKILL.md
-note: 'Déjà installé : /Users/j.rahali/.claude/skills/ig-carousel/SKILL.md'
+  url: ~/.claude/skills/ig-carousel/SKILL.md
+note: 'Déjà installé : ~/.claude/skills/ig-carousel/SKILL.md'
 ajoute_le: 2026-10-22
 ---
 

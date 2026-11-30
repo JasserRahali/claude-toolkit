@@ -21,8 +21,8 @@ favori: false
 origine: trouve
 source:
 - type: autre
-  url: /Users/j.rahali/.copilot/installed-plugins/superpowers-marketplace/superpowers/skills/verification-before-completion/SKILL.md
-note: 'Déjà installé : /Users/j.rahali/.copilot/installed-plugins/superpowers-marketplace/superpowers/skills/verification-before-completion/SKILL.md'
+  url: ~/.copilot/installed-plugins/superpowers-marketplace/superpowers/skills/verification-before-completion/SKILL.md
+note: 'Déjà installé : ~/.copilot/installed-plugins/superpowers-marketplace/superpowers/skills/verification-before-completion/SKILL.md'
 ajoute_le: 2026-10-22
 ---
 

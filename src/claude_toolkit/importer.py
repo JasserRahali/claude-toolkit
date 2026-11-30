@@ -16,6 +16,13 @@ FIN_PHRASE = re.compile(r"(?<![.…])[.!?](?:\s+(?=[A-Z0-9])|$)")
 PLUGIN_PROPRE = "claude-toolkit"
 
 
+def _raccourci(fichier: Path) -> str:
+    try:
+        return "~/" + fichier.relative_to(Path.home()).as_posix()
+    except ValueError:
+        return str(fichier)
+
+
 def _kebab(texte: str) -> str:
     return slug(texte)[:64].strip("-")
 
@@ -114,8 +121,8 @@ def importer_installes(
                 quand=quand,
                 statut="garde",
                 origine="trouve",
-                source=[Source(type="autre", url=str(fichier))],
-                note=f"Déjà installé : {fichier}",
+                source=[Source(type="autre", url=_raccourci(fichier))],
+                note=f"Déjà installé : {_raccourci(fichier)}",
                 ajoute_le=aujourd_hui,
             )
             cible.parent.mkdir(parents=True, exist_ok=True)

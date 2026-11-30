@@ -67,7 +67,7 @@ C'est elle qui permet de savoir en 5 secondes si on l'utilise.
   Cette migration ne doit pas couper le radar plus de quelques minutes.
 - Cloudflare Access sur `toolkit.jasser.fr/*` : politique *Allow*, adresse e-mail de l'utilisateur seule, One-time PIN,
   session d'un mois.
-- Dépôt **privé** `JasserRahali/claude-toolkit` (compte gh perso, jamais `j-rahali-ext_bycn`), image privée sur GHCR,
+- Dépôt **privé** `JasserRahali/claude-toolkit` (compte gh perso), image privée sur GHCR,
   construite par GitHub Actions (`linux/amd64`), mise à jour par un `scripts/vps-update.sh` comme pour le radar.
 - Bot Telegram **dédié** (pas celui du radar : Telegram n'accepte qu'un lecteur par bot). Seul le `chat_id` de
   l'utilisateur est accepté.

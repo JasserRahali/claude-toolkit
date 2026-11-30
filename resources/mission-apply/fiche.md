@@ -18,8 +18,8 @@ favori: false
 origine: trouve
 source:
 - type: autre
-  url: /Users/j.rahali/.claude/skills/mission-apply/SKILL.md
-note: 'Déjà installé : /Users/j.rahali/.claude/skills/mission-apply/SKILL.md'
+  url: ~/.claude/skills/mission-apply/SKILL.md
+note: 'Déjà installé : ~/.claude/skills/mission-apply/SKILL.md'
 ajoute_le: 2026-10-22
 ---
 
